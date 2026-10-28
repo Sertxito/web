@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      # Next.js standalone output does not include static assets or public/; copy them in.
+      - name: Assemble standalone package
+        run: |
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          cp -r .next/static .next/standalone/.next/static
+          cp -r content .next/standalone/content
+
+      - name: Smoke test packaged app
+        working-directory: .next/standalone
+        env:
+          PORT: "3000"
+          HOSTNAME: 127.0.0.1
+          NODE_ENV: production
+        run: |
+          node server.js > ../../server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/ > /dev/null && break
+            sleep 1
+          done
+          cd ../..
+          TEST_URL=http://127.0.0.1:3000 npm run test:http || { cat server.log; exit 1; }
+
+      - name: Zip deploy package
+        working-directory: .next/standalone
+        run: zip -qr "$GITHUB_WORKSPACE/app.zip" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webapp
+          path: app.zip
+          retention-days: 7
+          if-no-files-found: error

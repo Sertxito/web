@@ -38,6 +38,15 @@ export default async function PublicationPage({ params }: Props) {
   const publication = publications.find((entry) => entry.slug === slug);
   if (!publication) notFound();
   const markdown = await readPublication(publication);
+  const headingLevels = [...markdown.matchAll(/^(#{2,6})\s/gm)].map((match) => match[1].length);
+  const headingShift = headingLevels.length ? Math.min(...headingLevels) - 2 : 0;
+  const heading = (level: 2 | 3 | 4 | 5 | 6) => {
+    function MarkdownHeading({ children }: { children?: React.ReactNode }) {
+      const Tag = `h${Math.max(2, level - headingShift)}` as "h2";
+      return <Tag className={`article-h${level}`}>{children}</Tag>;
+    }
+    return MarkdownHeading;
+  };
   return (
     <main id="lectura" className="article-page" tabIndex={-1}>
       <article>
@@ -50,6 +59,12 @@ export default async function PublicationPage({ params }: Props) {
         <div className="article-cover"><Image src={publication.image} alt="" fill unoptimized priority /></div>
         <div className="article-body">
           <Markdown skipHtml components={{
+            h1: heading(2),
+            h2: heading(2),
+            h3: heading(3),
+            h4: heading(4),
+            h5: heading(5),
+            h6: heading(6),
             a: ({ href, children }) => <a href={href} rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}>{children}</a>,
             img: ({ src, alt }) => {
               if (typeof src !== "string" || !/^\/images\/publications\/[\w-]+\.(png|jpg|webp)$/.test(src)) {
