@@ -22,7 +22,7 @@ export function ContentCarousel({ title, children }: { title: string; children: 
   }
 
   return (
-    <div className="content-carousel" role="region" aria-label={title} aria-roledescription="carrusel">
+    <div className="content-carousel" role="region" aria-label={`Carrusel de ${title}`} aria-roledescription="carrusel">
       <ul className="carousel-track" id={id} ref={track} tabIndex={0} aria-label={`Elementos de ${title}`}>{children}</ul>
       <button type="button" className="carousel-arrow carousel-previous" aria-controls={id} aria-label={`Anterior en ${title}`} onClick={() => move(-1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
       <button type="button" className="carousel-arrow carousel-next" aria-controls={id} aria-label={`Siguiente en ${title}`} onClick={() => move(1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
