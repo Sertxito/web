@@ -58,7 +58,7 @@ export default function NotFound() {
           width={1152}
           height={768}
           priority
-          sizes="(min-width: 1100px) min(100vw, 150vh), 100vw"
+          sizes="(min-width: 1100px) 100vw, (min-width: 760px) 760px, 100vw"
         />
       </div>
     </main>

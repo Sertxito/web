@@ -16,6 +16,8 @@ npm run dev
 
 La aplicación estará disponible en `http://localhost:3000`.
 
+La cabecera permanece visible al desplazarse en todas las páginas, con navegación y redes sociales. Su altura se mide automáticamente para que los enlaces a secciones y el salto al contenido no queden ocultos.
+
 ## Validación
 
 ```powershell
