@@ -1,5 +1,6 @@
 param location string
 param identityName string
+param githubOidcSubject string
 param tags object
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
@@ -13,7 +14,7 @@ resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/fede
   name: 'github-production'
   properties: {
     issuer: 'https://token.actions.githubusercontent.com'
-    subject: 'repo:Sertxito/web:environment:production'
+    subject: githubOidcSubject
     audiences: [
       'api://AzureADTokenExchange'
     ]

@@ -19,6 +19,8 @@ param logAnalyticsName string = 'log-sertxito-prod-a96f'
 param appInsightsName string = 'appi-sertxito-prod-a96f'
 @description('Pipeline user-assigned identity name')
 param pipelineIdentityName string = 'id-sertxito-cicd-a96f'
+@description('OIDC subject GitHub presents for the production environment (immutable-ID format)')
+param githubOidcSubject string = 'repo:Sertxito@25170262/web@1437160341:environment:production'
 
 var tags = {
   'app-onboard-skill': 'true'
@@ -72,6 +74,7 @@ module pipelineIdentity './modules/pipeline-identity.bicep' = {
   params: {
     location: location
     identityName: pipelineIdentityName
+    githubOidcSubject: githubOidcSubject
     tags: tags
   }
 }
