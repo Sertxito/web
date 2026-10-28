@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import portrait from "../../../public/images/Guayekano.png";
 import { credentials, profile } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Sobre mí · Sertxito",
-  description: "Sergio Hierro, Sertxito: desarrollo, arquitectura, comunidad y aprendizajes. Conoce mi trayectoria y mis certificaciones Microsoft.",
+  description: "Soy Guayekano, mitad guadarrameño y mitad vallecano. Tecnología, comunidad y personas que se cruzan en el camino. Nos vemos en los bares.",
 };
 
 export default function AboutPage() {
@@ -14,20 +15,27 @@ export default function AboutPage() {
       <header className="archive-heading">
         <p className="article-eyebrow">Detrás del código, una persona</p>
         <h1>Sobre mí<span>.</span></h1>
-        <p>Soy Sergio Hierro, aunque seguramente me conoces como Sertxito.</p>
       </header>
-      <section className="about-story panel" aria-labelledby="about-story-title">
-        <h2 id="about-story-title">Construir, compartir y seguir aprendiendo</h2>
-        <p className="community-eyebrow">{profile.role} · {profile.location}</p>
-        {profile.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        <Link className="feature-link" href="/comunidad">La parte que se vive en comunidad</Link>
+      <section className="about-story" aria-label="Historia personal">
+        <div className="about-story-intro">
+          <figure className="about-portrait">
+            <Image src={portrait} alt="Ilustración de amigos entre la montaña de Guadarrama y Vallecas, con viajes, festivales, tecnología y comunidad." sizes="(max-width: 760px) min(80vw, 288px), (max-width: 1200px) 32vw, 368px" />
+          </figure>
+          <div className="about-story-copy">
+            {profile.biography.slice(0, 6).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
+        </div>
+        <div className="about-story-copy about-story-continuation">
+          {profile.biography.slice(6).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <Link className="feature-link" href="/comunidad">La parte que se vive en comunidad</Link>
+        </div>
       </section>
       <section className="credentials-section" aria-labelledby="credentials-title">
         <header className="community-heading">
-          <div><p className="community-eyebrow">También hay unas cuantas chapitas</p><h2 id="credentials-title">Aprender también deja insignias</h2></div>
+          <h2 id="credentials-title">Aprender también deja chapitas</h2>
           <a className="button-outline" href={credentials.transcriptUrl} target="_blank" rel="noopener noreferrer">Ver mi expediente en Microsoft Learn</a>
         </header>
-        <p className="credentials-slogan">No cuentan toda la historia,<br />pero sí una parte del camino.</p>
+        <p className="credentials-slogan">No cuentan toda la historia, pero sí una parte del camino.</p>
         <ul className="archive-grid certification-grid">{credentials.certifications.map((certification) => (
           <li key={certification.title}>
             <a className="certification-card panel" href={certification.href} target="_blank" rel="noopener noreferrer">

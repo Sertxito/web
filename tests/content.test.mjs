@@ -116,7 +116,7 @@ test("la portada conserva los cinco indicadores y las cifras de la referencia de
     ["+65", "Sesiones impartidas"],
     ["+2k", "Seguidores"],
     ["+50", "Sesiones organizadas"],
-    ["8", "Participaciones en grandes eventos"],
+    ["+10", "Presencias en grandes eventos al año"],
     ["∞", "Ganas de seguir aprendiendo"],
   ]);
   assert.match(page, /impactMetrics\.map/);
@@ -163,18 +163,25 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
   await assert.rejects(readPublication({ ...publications[0], slug: "no-existe" }), { code: "ENOENT" });
 });
 
-test("la agenda contiene el evento confirmado en Sessionize y la cabecera no duplica contacto", () => {
-  assert.deepEqual(upcomingEvents, [{
-    title: "Microsoft 365 Live 2026",
-    description: "Integrando agentes en sistemas empresariales · En línea · 20:00–21:00 (hora de Madrid).",
-    date: "2026-11-07",
-    href: "https://microsoft365live2026.sessionize.com/",
-  }]);
+test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs oficiales y canales", () => {
+  assert.deepEqual(upcomingEvents.map(({ date, href }) => [date, href]), [
+    ["2026-11-06", "https://luma.com/e7xm7045"],
+    ["2026-11-07", "https://microsoft365live.github.io/26/"],
+    ["2026-11-09", "https://www.youtube.com/@TechRidersMedia"],
+    ["2026-11-12", "https://www.youtube.com/@sertxito"],
+    ["2026-11-15", "https://www.youtube.com/@sertxito"],
+  ]);
+  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["organizer", "speaker", "youtube", "youtube", "youtube"]);
+  assert.equal(upcomingEvents[0].title, "Keynote · Copilot Dev Students");
+  assert.equal(upcomingEvents[2].title, "Estreno Temporada\u00a03 · Tech Riders Talks");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   for (const event of upcomingEvents) {
     assert.match(event.date, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(Number.isFinite(Date.parse(event.date)));
     assert.equal(new URL(event.href).protocol, "https:");
+    assert.ok(css.includes(`li[data-theme="${event.theme}"]`));
   }
+  assert.doesNotMatch(page, /Ver en mi Sessionize/);
   assert.match(page, /publications\.slice\(0, 5\)\.map/);
   assert.match(page, /upcomingEvents\.map/);
   assert.match(page, /Sin publicaciones todavía/);
@@ -226,7 +233,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(profile.sourceUrl, "https://sessionize.com/sertxito/");
   assert.equal(profile.contactUrl, channels.find(({ name }) => name === "LinkedIn").url);
   assert.match(profile.role, /Avanade/);
-  assert.equal(profile.biography.length, 3);
+  assert.equal(profile.biography.length, 11);
   assert.equal(projects.length, 10);
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
   assert.ok(!projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
@@ -273,7 +280,8 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.match(sections.comunidad, /tecnología, experiencia profesional y personas/);
   assert.match(page, /profile\.introduction\.map/);
   assert.doesNotMatch(page, /profile\.biography\.map/);
-  assert.match(about, /profile\.biography\.map/);
+  assert.match(about, /profile\.biography\.slice\(0, 6\)\.map/);
+  assert.match(about, /profile\.biography\.slice\(6\)\.map/);
   assert.equal(profile.introduction.length, 4);
   const heroActions = page.match(/<div className="hero-actions">([\s\S]*?)<\/div>/)?.[1];
   assert.equal((heroActions?.match(/<Link /g) ?? []).length, 1);

@@ -50,7 +50,7 @@ export default function Home() {
         </section>
 
         <section className="stats-bar panel" aria-label="Impacto y trayectoria">
-          <ul>{impactMetrics.map((metric) => <li key={metric.label}><Icon name={metric.icon} /><div><strong>{metric.value}</strong><span>{metric.label}</span></div></li>)}</ul>
+          <ul>{impactMetrics.map((metric) => <li key={metric.label} className={metric.value === "∞" ? "metric-infinity" : undefined}><Icon name={metric.icon} /><div><strong>{metric.value}</strong><span>{metric.label}</span></div></li>)}</ul>
           <blockquote>“Lo que aprendemos tiene más valor cuando lo compartimos”</blockquote>
         </section>
 
@@ -78,7 +78,7 @@ export default function Home() {
         </section>
 
         <div className="editorial-grid">
-          <figure className="quote-card panel">
+          <figure className="quote-card">
             <Image src={quoteImage} alt="Sertxito: La tecnología es más potente cuando mejora la vida de las personas." sizes="(max-width: 760px) 100vw, 33vw" />
           </figure>
           <section className="updates-card panel" id="publicaciones" aria-labelledby="publications-title">
@@ -97,10 +97,10 @@ export default function Home() {
               <div className="empty-state"><span className="empty-icon"><Icon name="edit" /></span><h3>Las próximas ideas irán aquí.</h3><p>Artículos y vídeos sobre tecnología, decisiones y experiencias.</p><details><summary>Contenido pendiente</summary><p className="placeholder">{placeholders.resource}</p></details></div>
             )}
           </section>
-          <section className="updates-card panel" id="eventos" aria-labelledby="events-title">
+          <section className="updates-card" id="eventos" aria-labelledby="events-title">
             <div className="panel-heading"><h2 id="events-title">Próximos eventos</h2><a href={profile.contactUrl} target="_blank" rel="noopener noreferrer">Proponer un encuentro</a></div>
             {upcomingEvents.length ? (
-              <ul className="event-list">{upcomingEvents.map((event) => <li key={event.href}><time className="event-date" dateTime={event.date}><span>{new Date(event.date).toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" })}</span><strong>{new Date(event.date).getUTCDate()}</strong></time><div><h3><a href={event.href} target="_blank" rel="noopener noreferrer">{event.title}</a></h3><p>{event.description}</p><a className="feature-link" href={profile.sourceUrl} target="_blank" rel="noopener noreferrer">Ver en mi Sessionize</a></div></li>)}</ul>
+              <ul className="event-list">{upcomingEvents.map((event) => <li key={`${event.date}-${event.title}`} data-theme={event.theme}><time className="event-date" dateTime={event.date}><span>{new Date(event.date).toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" })}</span><strong>{new Date(event.date).getUTCDate()}</strong></time><div><h3><a href={event.href} target="_blank" rel="noopener noreferrer">{event.title}<span className="sr-only"> (nueva pestaña)</span></a></h3><p>{event.description}</p></div></li>)}</ul>
             ) : (
               <div className="empty-state"><span className="empty-icon"><Icon name="calendar" /></span><h3>Sin fechas anunciadas.</h3><p>Sesiones, encuentros y colaboraciones. Aquí aparecerán las próximas citas confirmadas.</p><a className="feature-link" href={profile.contactUrl} target="_blank" rel="noopener noreferrer">Hablemos</a></div>
             )}
