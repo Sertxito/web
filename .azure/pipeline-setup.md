@@ -10,7 +10,9 @@
 | Merge/push to `main` touching `infra/` | `infra.yml` | `what-if` + `az deployment group create` on resource group `sertxito`. |
 
 Authentication uses the user-assigned managed identity `id-sertxito-cicd-a96f` with a federated credential for
-`repo:Sertxito/web:environment:production`. No secrets are stored in GitHub.
+`repo:Sertxito@25170262/web@1437160341:environment:production` (GitHub's immutable-ID subject format, set by
+`githubOidcSubject` in `infra/main.parameters.json`). No secrets are stored in GitHub. If login fails with
+`AADSTS700213`, copy the "subject claim" printed by `azure/login` into that parameter.
 
 ## One-time setup
 
