@@ -8,6 +8,7 @@ const contentSource = readFileSync(new URL("../lib/content.ts", import.meta.url)
 const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const chrome = readFileSync(new URL("../app/site-chrome.tsx", import.meta.url), "utf8");
+const notFound = readFileSync(new URL("../app/not-found.tsx", import.meta.url), "utf8");
 const about = readFileSync(new URL("../app/(secciones)/sobre-mi/page.tsx", import.meta.url), "utf8");
 const sections = Object.fromEntries(["sesiones", "proyectos", "contenido", "comunidad"].map((name) => [
   name, readFileSync(new URL(`../app/(secciones)/${name}/page.tsx`, import.meta.url), "utf8"),
@@ -86,6 +87,23 @@ test("la navegación apunta a la composición nueva, sin secciones antiguas dupl
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.content-showcase \.carousel-track > li \{ flex-basis: calc\(\(100% - 36px\) \/ 3\); \}/);
   assert.doesNotMatch(page.match(/<section className="feature-grid"[\s\S]*?<\/section>/)?.[0] ?? "", /<details|<summary/);
+});
+
+test("la página 404 ofrece orientación y destinos reales en español", () => {
+  assert.match(notFound, /Parece que esta página se ha ido de exploración/);
+  assert.match(notFound, /No la hemos encontrado/);
+  assert.match(notFound, /href="\/"/);
+  for (const path of ["/contenido", "/sesiones", "/comunidad"]) {
+    assert.ok(notFound.includes(`href="${path}"`), path);
+  }
+  assert.match(notFound, /404-exploration\.png/);
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(notFound, /title: "Página no encontrada \(404\) · Sertxito"/);
+  assert.match(css, /\.not-found-explore a span \{ font-size: max\(1\.1cqw, \.8125rem\); \}/);
+  assert.match(notFound, /width=\{1152\}\s+height=\{768\}/);
+  assert.doesNotMatch(css, /\.not-found-artwork \{[^}]*object-fit: cover/);
+  assert.match(css, /\.not-found-stage \{[^}]*aspect-ratio: 3 \/ 2; container-type: inline-size; \}/);
+  assert.match(css, /\.not-found-artwork \{[^}]*object-fit: contain; \}/);
 });
 
 test("la portada conserva los cinco indicadores y las cifras de la referencia del usuario", () => {

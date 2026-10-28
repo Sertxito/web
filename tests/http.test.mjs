@@ -48,8 +48,15 @@ test("una ruta desconocida devuelve 404 con una salida al inicio", async () => {
   const response = await fetch(new URL("/no-existe", base));
   assert.equal(response.status, 404);
   const html = await response.text();
-  assert.ok(html.includes("La página que buscas no existe."));
+  assert.ok(html.includes("Parece que esta página se ha ido de exploración."));
+  assert.ok(html.includes("No la hemos encontrado, pero seguro que hay algo mejor por aquí."));
   assert.match(html, /href="\/"/);
+  assert.match(html, /href="\/contenido"/);
+  assert.match(html, /href="\/sesiones"/);
+  assert.match(html, /href="\/comunidad"/);
+  assert.match(html, /<html lang="es"/);
+  const illustration = await fetch(new URL("/images/404-exploration.png", base));
+  assert.equal(illustration.status, 200);
 });
 
 test("el HTML contiene una sola composición, cinco indicadores e iconos sociales en cabecera y pie", async () => {

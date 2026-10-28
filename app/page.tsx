@@ -35,7 +35,7 @@ export default function Home() {
             <h1 id="hero-title">Sergio <span>Hierro</span></h1>
             <p className="hero-subtitle">Tecnología con propósito. Personas en el centro.</p>
             <p className="hero-role">{profile.role} · {profile.location}</p>
-            <div className="hero-biography" id="sobre-mi" aria-label="Sobre mí">
+            <div className="hero-biography" id="sobre-mi">
                 {profile.introduction.map((sentence) => <p key={sentence}>{sentence}</p>)}
             </div>
             <div className="hero-actions"><Link className="button-primary" href="/sobre-mi">Detrás del código, yo</Link></div>
@@ -43,10 +43,10 @@ export default function Home() {
           <div className="hero-portrait-area">
             <Image src={portrait} alt="Sergio Hierro, Sertxito, con una camiseta de Tech Riders." fill sizes="(max-width: 760px) 100vw, 65vw" priority />
           </div>
-          <aside className="hero-note" aria-label="Tecnología, personas, #NosPaganPorPensar">
+          <div className="hero-note">
             <p>TECNOLOGÍA<br />PERSONAS<br /><span className="hero-hashtag">#NosPaganPorPensar</span></p>
             <span className="handline" aria-hidden="true" />
-          </aside>
+          </div>
         </section>
 
         <section className="stats-bar panel" aria-label="Impacto y trayectoria">
