@@ -1,4 +1,5 @@
 import { Brand } from "./brand";
+import { StickyHeader } from "./sticky-header";
 import { channels, navigation } from "@/lib/content";
 
 export type IconName =
@@ -57,20 +58,20 @@ function SocialLinks() {
 export function SiteHeader({ home = false }: { home?: boolean }) {
   const prefix = home ? "" : "/";
   return (
-    <header className="site-header shell" id={home ? "inicio" : undefined}>
-      <a className="brand-link" href={`${prefix}#inicio`} aria-label="Sertxito · Inicio"><Brand /></a>
+    <StickyHeader home={home}>
+      <a className="brand-link" href={`${prefix}#principal`} aria-label="Sertxito · Inicio"><Brand /></a>
       <nav aria-label="Navegación principal">
         <ul>{navigation.map(({ label, id }) => <li key={id}><a href={`/${id}`}>{label}</a></li>)}</ul>
       </nav>
       <div className="header-actions"><SocialLinks /></div>
-    </header>
+    </StickyHeader>
   );
 }
 
 export function SiteFooter({ home = false }: { home?: boolean }) {
   return (
     <footer className="site-footer shell">
-      <div className="footer-brand"><a className="brand-link" href={home ? "#inicio" : "/#inicio"} aria-label="Sertxito · Inicio"><Brand /></a><p>Sergio Hierro · Tecnología, personas e impacto</p></div>
+      <div className="footer-brand"><a className="brand-link" href={home ? "#principal" : "/#principal"} aria-label="Sertxito · Inicio"><Brand /></a><p>Sergio Hierro · Tecnología, personas e impacto</p></div>
       <SocialLinks />
       <p className="footer-motto">#NosPaganPorPensar</p>
       <p className="footer-copyright">© {new Date().getFullYear()} Sergio Hierro. Todos los derechos reservados.</p>

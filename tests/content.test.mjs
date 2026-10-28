@@ -71,7 +71,7 @@ test("la navegación apunta a la composición nueva, sin secciones antiguas dupl
   assert.match(page, /href=\{profile\.contactUrl\} target="_blank" rel="noopener noreferrer"/);
   assert.ok(page.includes('href="#principal"'));
   assert.ok(page.includes('id="principal"'));
-  assert.match(chrome, /<header className="site-header shell" id=\{home \? "inicio" : undefined\}>/);
+  assert.match(chrome, /<StickyHeader home=\{home\}>/);
   assert.doesNotMatch(page, /<section[^>]*id="inicio"/);
   assert.doesNotMatch(page, /id="(?:enfoque|portfolio|recursos)"|className="section /);
   assert.match(page, /<h2>Contenido/);
@@ -104,6 +104,8 @@ test("la página 404 ofrece orientación y destinos reales en español", () => {
   assert.doesNotMatch(css, /\.not-found-artwork \{[^}]*object-fit: cover/);
   assert.match(css, /\.not-found-stage \{[^}]*aspect-ratio: 3 \/ 2; container-type: inline-size; \}/);
   assert.match(css, /\.not-found-artwork \{[^}]*object-fit: contain; \}/);
+  assert.match(css, /@media \(min-width: 1100px\) \{\s+\.not-found-stage \{ display: block; width: 100%;/);
+  assert.doesNotMatch(css, /@media \(min-width: 1100px\) and \(min-height:/);
 });
 
 test("la portada conserva los cinco indicadores y las cifras de la referencia del usuario", () => {
@@ -217,13 +219,23 @@ test("las redes recuperadas tienen destinos explícitos", () => {
   assert.match(chrome, /href=\{channel\.url\} target="_blank" rel="noopener noreferrer"/);
 });
 
+test("la cabecera sigue visible y reserva su altura para los destinos de navegación", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const header = readFileSync(new URL("../app/sticky-header.tsx", import.meta.url), "utf8");
+  assert.match(css, /\.site-header \{ position: sticky; top: 0; z-index: 5;/);
+  assert.match(css, /scroll-padding-top: calc\(var\(--header-height, 180px\) \+ 16px\)/);
+  assert.match(header, /new ResizeObserver\(updateHeight\)/);
+  assert.match(header, /observer\.disconnect\(\)/);
+  assert.match(chrome, /href=\{`\$\{prefix\}#principal`\}/);
+});
+
 test("las páginas permanecen en el servidor, sin recursos ni scripts externos", () => {
   for (const file of readdirSync(new URL("../app", import.meta.url)).filter((name) => /\.(tsx|css)$/.test(name))) {
     const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /next\/font\/google|<script\b|<iframe\b/);
     if (file !== "video-playlist.tsx") assert.doesNotMatch(source, /https?:\/\//);
     else assert.match(source, /src=\{`\/images\/videos\//);
-    if (file !== "content-carousel.tsx") assert.doesNotMatch(source, /["']use client["']/);
+    if (!["content-carousel.tsx", "sticky-header.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);
   assert.doesNotMatch(layout, /canonical|metadataBase/);
