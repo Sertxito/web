@@ -1,0 +1,348 @@
+export const navigation = [
+  { label: "Sobre mí", id: "sobre-mi" },
+  { label: "Sesiones", id: "sesiones" },
+  { label: "Proyectos", id: "proyectos" },
+  { label: "Contenido", id: "contenido" },
+  { label: "Comunidad", id: "comunidad" },
+] as const;
+
+export const placeholders = {
+  biography: "[Añadir biografía profesional verificada]",
+  portrait: "[Añadir retrato, solo si se facilita y aprueba]",
+  project: "[Añadir proyecto seleccionado y evidencia]",
+  resource: "[Añadir artículo/caso/recurso cuando exista]",
+  contact: "[Añadir vía de contacto profesional]",
+} as const;
+
+type Channel = {
+  name: "LinkedIn" | "GitHub" | "YouTube" | "Instagram" | "TikTok" | "X";
+  purpose: string;
+  placeholder: string;
+  url?: string;
+};
+
+export const channels: readonly Channel[] = [
+  { name: "LinkedIn", purpose: "La conversación profesional.", placeholder: "[Añadir URL de LinkedIn]", url: "https://www.linkedin.com/in/shierroc/" },
+  { name: "GitHub", purpose: "Código, herramientas y repositorios.", placeholder: "[Añadir URL de GitHub]", url: "https://github.com/Sertxito" },
+  { name: "YouTube", purpose: "Canal personal de Sertxito.", placeholder: "[Añadir URL de YouTube]", url: "https://www.youtube.com/@sertxito" },
+  { name: "Instagram", purpose: "Tecnología, comunidad y momentos personales.", placeholder: "[Añadir URL de Instagram]", url: "https://www.instagram.com/sertxito/" },
+  { name: "TikTok", purpose: "Otras puertas de entrada.", placeholder: "[Añadir URL de TikTok]", url: "https://www.tiktok.com/@sertxito" },
+  { name: "X", purpose: "Ideas y enlaces seleccionados.", placeholder: "[Añadir URL de X]", url: "https://x.com/Sertxito" },
+];
+
+export const profile = {
+  role: "Consultor Full Stack en Avanade",
+  location: "Madrid",
+  description: "Me gusta cacharrear, construir cosas que tengan sentido y compartir lo que aprendo por el camino.",
+  introduction: [
+    "Más de 10 años entre código, arquitectura y nube, sobre todo con .NET y Azure.",
+    "Menos perseguir lo último y más entender el problema: #NosPaganPorPensar.",
+    "Consultor en Avanade, Staff Lead de Tech Riders y aprendiz a tiempo completo.",
+    "Construyo, comparto y acompaño a quienes empiezan.\nPorque la tecnología va de personas.",
+  ],
+  biography: [
+    "Llevo más de 10 años trabajando en desarrollo de software, arquitectura y soluciones en la nube, principalmente con .NET y Azure. Durante este tiempo he tocado muchas tecnologías, arquitecturas y formas de hacer las cosas, pero cada vez tengo más claro que lo importante no es utilizar lo último, sino entender bien el problema y encontrar la solución que tenga sentido para quien la construye, quien la mantiene y quien finalmente la utiliza.",
+    "Con los años también he descubierto que disfruto casi tanto compartiendo tecnología como construyéndola. Por eso compagino mi trabajo como consultor en Avanade con formación, mentoría, sesiones y mucha comunidad. Como Staff Lead de Tech Riders intento aportar mi granito de arena para que otras personas puedan aprender, experimentar, conocer la realidad de nuestra profesión y encontrar oportunidades para seguir creciendo. Y cuando me subo a un escenario, normalmente voy a contar precisamente eso: problemas reales, decisiones, aprendizajes, algún que otro golpe contra la pared y lo que hemos sacado de todo ello.",
+    "Esta web es donde intento juntar todas esas partes: tecnología, proyectos, comunidad y todo lo que voy aprendiendo por el camino. Encontrarás cosas que he construido, sesiones que he dado, contenido que voy compartiendo y probablemente algún experimento nuevo en el que me haya metido. Si algo de lo que encuentras por aquí te sirve, te hace pensar o nos da una excusa para intercambiar experiencias, entonces esta web ya habrá cumplido su propósito.",
+  ],
+  sourceUrl: "https://sessionize.com/sertxito/",
+  contactUrl: "https://www.linkedin.com/in/shierroc/",
+} as const;
+
+export const credentials = {
+  transcriptUrl: "https://learn.microsoft.com/es-es/users/sergiohierro/transcript/d5e11cyz8lreyqy?tab=credentials-tab",
+  certifications: [
+    { title: "Azure AI Engineer Associate", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-ai-engineer/" },
+    { title: "Azure Developer Associate", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-developer/" },
+    { title: "DevOps Engineer Expert", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/devops-engineer/" },
+    { title: "Azure Data Fundamentals", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-data-fundamentals/" },
+  ],
+  earlier: [
+    { title: "Microsoft Certified Solutions Developer: Web Applications", image: "/images/microsoft-mcsd.svg" },
+    { title: "MCSA: Web Applications", image: "/images/credly-mcsa.png" },
+    { title: "MCSD: App Builder", image: "/images/credly-mcsd.png" },
+    { title: "Microsoft Specialist: Programming in HTML5 with JavaScript and CSS3", image: "/images/microsoft-general.svg" },
+    { title: "Microsoft Certified Professional", image: "/images/microsoft-general.svg" },
+  ],
+  historical: "Azure IoT Developer Specialty",
+  additional: [
+    { title: "Experto en Infraestructuras Inteligentes: Smart Cities", image: "/images/smart-cities-expert.png" },
+    { title: "Exponential Leaders", issuer: "thePower", image: "/images/thepower.png", href: "https://verified.sertifier.com/es/verify/12785031613407/", label: "Ver credencial", description: "Programa completado en abril de 2024." },
+    { title: "Green Software for Practitioners · LFC131", issuer: "Linux Foundation", image: "/images/green-software-certificate.png", href: "https://ti-user-certificates.s3.amazonaws.com/e0df7fbf-a057-42af-8a1f-590912be5460/0627ad5d-96fa-44b4-9656-7947d4d86a09-sergio-hierro-c611d355-58cb-4893-8b7f-8a2a1b83da18-certificate.pdf", label: "Ver certificado (PDF)", description: "Curso completado en enero de 2025." },
+    { title: "Scrum Fundamentals Certified · SFC", issuer: "SCRUMstudy", image: "/images/scrum-sfc.png", href: "https://www.scrumstudy.com/certification/verify?type=SFC&number=885541", label: "Verificar certificación", description: "Certificación obtenida en noviembre de 2021, sin caducidad." },
+  ],
+} as const;
+
+export const projects = [
+  {
+    title: "MCP Efficiency Engine",
+    category: "Herramienta",
+    description: "Harness local-first que adapta GitHub Copilot al repositorio: combina agentes, instrucciones, contexto del proyecto y validación, con aprobación para acciones sensibles.",
+    href: "https://github.com/Sertxito/mcp-efficiency-engine",
+  },
+  {
+    title: "Azure IoT Edge",
+    category: "Herramienta",
+    description: "Pipeline IoT Edge que normaliza mensajes MQTT y decide cerca del dispositivo antes de enviar telemetría a IoT Hub. Incluye contenedores y guías de despliegue y operación.",
+    href: "https://github.com/Sertxito/boost_azure-iot-edge",
+  },
+  {
+    title: "MCPEE Backend",
+    category: "Herramienta",
+    description: "Paquete de conocimiento para agentes backend —no un servidor de aplicación— con recursos sobre arquitectura, APIs, seguridad, rendimiento, refactorización y pruebas.",
+    href: "https://github.com/Sertxito/boost_backend",
+  },
+  {
+    title: "RAG Azure Builder para Spec Kit",
+    category: "Herramienta",
+    description: "Extensión de Spec Kit que guía la configuración, infraestructura, indexación y chat de un RAG en Azure, con controles de coste y observabilidad.",
+    href: "https://github.com/Sertxito/spec-kit-extension-rag-azure-builder",
+  },
+  {
+    title: "MCPEE Frontend",
+    category: "Herramienta",
+    description: "Recursos de Copilot para Angular, React y microfrontends: agentes, skills e instrucciones con foco en arquitectura, accesibilidad, rendimiento y calidad.",
+    href: "https://github.com/Sertxito/boost_frontend",
+  },
+  {
+    title: "Boost DBA 360",
+    category: "Herramienta",
+    description: "Kit para analizar y modernizar SQL Server heredado: agentes, skills y scripts para dependencias, rendimiento y mantenimiento, con anonimización y plantillas de diagnóstico.",
+    href: "https://github.com/Sertxito/boost_DBA",
+  },
+  {
+    title: "MCPEE Cloud",
+    category: "Herramienta",
+    description: "Capacidades para agentes de arquitectura, operaciones, seguridad y DevOps en Azure y AWS, organizadas por proveedor y temas transversales como recuperación ante desastres.",
+    href: "https://github.com/Sertxito/boost_cloud",
+  },
+  {
+    title: "BoostDesign · UX con intención",
+    category: "Herramienta",
+    description: "Kit de UX/UI para GitHub Copilot con agentes y skills que convierten criterios de accesibilidad, diseño y experiencia en prácticas reutilizables.",
+    href: "https://github.com/Sertxito/boost_design-UX-with-Intent",
+  },
+  {
+    title: "Tu API ya no la van a consumir personas",
+    category: "Demo de sesión",
+    description: "Demos de Netcoreconf 2026 que comparan una API REST y herramientas MCP con Copilot; ambas comparten casos de uso y SQLite, con observabilidad en Aspire.",
+    href: "https://github.com/Sertxito/netcoreconf2026",
+  },
+  {
+    title: "Sensor Sim",
+    category: "Demo",
+    description: "Simulador Python de sensores que envía telemetría de gas, sonido, luz, movimiento, temperatura y humedad a un módulo Azure IoT Edge configurable.",
+    href: "https://github.com/Sertxito/sensor-sim",
+  },
+] as const;
+
+export const talks = [
+  { title: "Integrando agentes en sistemas empresariales", description: "Demo en directo: agentes consultan sistemas existentes y se integran en procesos de negocio, con patrones y decisiones de arquitectura.", href: "https://sessionize.com/s/sertxito/integrando-agentes-en-sistemas-empresariales/193351" },
+  { title: "Tu API ya no la van a consumir personas", description: "Evolución de una API ASP.NET Core para agentes: diseño, contratos, seguridad, observabilidad y el papel de MCP.", href: "https://sessionize.com/s/sertxito/tu-api-ya-no-la-van-a-consumir-personas/190463" },
+  { title: "RAGs y agentes sin arruinarte", description: "Cuándo elegir una solución sencilla, RAG o agentes, equilibrando valor, coste, latencia y mantenimiento.", href: "https://sessionize.com/s/sertxito/rags-y-agentes-sin-arruinarte/176684" },
+  { title: "DB Boost: rompiendo la dependencia de SQL legacy", description: "IA y agentes para mapear dependencias SQL Server, analizar impactos y documentar sistemas heredados sin tocar producción a ciegas.", href: "https://sessionize.com/s/sertxito/db-boost-rompiendo-la-dependencia-de-sql-legacy/176683" },
+  { title: "De boost a boss", description: "Agents, instructions y skills de GitHub Copilot aplicados a un proyecto real para generar código y automatizar partes del desarrollo.", href: "https://sessionize.com/s/sertxito/de-boost-a-boss/170849" },
+  { title: "Smart City AI: decisiones inteligentes en tiempo real", description: "Una demo combina telemetría urbana, gemelos digitales y agentes para generar alertas y recomendaciones en tiempo real.", href: "https://sessionize.com/s/sertxito/smart-city-ai-decisiones-inteligentes-en-tiempo-re/166516" },
+  { title: "MCP-FIRST Architecture", description: "Un agente, un MCP Server y Azure Functions coordinan microservicios y ejecutan acciones reales en una arquitectura replicable.", href: "https://sessionize.com/s/sertxito/mcp-first-architecture/166515" },
+  { title: "Diseñando plataformas IoT para Smart Cities con Azure", description: "Diseño de telemetría urbana en Azure: ingesta, procesamiento en tiempo real, almacenamiento histórico y visualización.", href: "https://sessionize.com/s/sertxito/disenando-plataformas-iot-para-smart-cities-con-az/166514" },
+  { title: "Datos que mueven ciudades", description: "Datos e IA aplicados a movilidad, energía y seguridad urbanas, con buenas prácticas para dar los primeros pasos.", href: "https://sessionize.com/s/sertxito/datos-que-mueven-ciudades/166512" },
+  { title: "Desacopla y vencerás", description: "Claves para separar responsabilidades, simplificar problemas y crear arquitecturas sólidas y adaptables a cualquier framework.", href: "https://sessionize.com/s/sertxito/desacopla-y-venceras/166511" },
+] as const;
+
+export const videoPlaylists = [
+  { title: "SertxitoLab", id: "PLO-_RazBIe6M", description: "Código, demos y experimentos: aprender tecnología metiendo las manos en ella.", videos: [] },
+  { title: "iaiaYo", id: "PLAwcntjsKdkk", description: "IA, tecnología, comunidad y reflexiones personales. La vida, mejor sin filtros.", videos: [] },
+  { title: "Sesiones", id: "PLKhk-tC3DE3o", description: "Sesiones completas: problemas reales, decisiones y aprendizajes compartidos.", videos: [
+    { id: "gtK6PDgFV34", title: "Arquitecturas Agentic First: más IA no siempre es mejor" },
+    { id: "awZdS-uaMJI", title: "DB Boost: rompiendo la dependencia de SQL legacy" },
+    { id: "HboB2fEDIFA", title: "RAGs y agentes sin arruinarte" },
+    { id: "vncHQDNPjEw", title: "Qué es ser Full Stack Developer en el mundo real" },
+    { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
+  ] },
+  { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
+    { id: "loNECO-PUuw", title: "De alumnos a Tech Riders: un año de aprendizaje, comunidad y mucho cachondeo | Salero de Ming" },
+    { id: "Oa9f7FS0o5U", title: "Del máster al proyecto real: primeros pasos como desarrolladoras | Mónica Delgado y Marta Fraile" },
+    { id: "LY5Ye8bvYJs", title: "Cuando una web no habla: accesibilidad en primera persona | Karina Ramírez y Ramón Corominas" },
+    { id: "KgqzHLnNniA", title: "Realidad Extendida, UX y diseño inmersivo: cuando la tecnología desaparece | Estefany Duran" },
+    { id: "obJvg2uHrR0", title: "UX, accesibilidad y diseño de producto: crea experiencias que todos entiendan | Jorge Barriobero" },
+  ] },
+] as const;
+
+export const community = {
+  role: "Staff Lead",
+  summary: "Tech Riders conecta a quienes trabajan o empiezan en tecnología para aprender haciendo, compartir experiencia y abrir oportunidades de crecimiento. Como Staff Lead, convierto esa misión en formación, mentoría e iniciativas para la comunidad.",
+  description: "Un espacio abierto donde profesionales, estudiantes y personas que empiezan en tecnología aprenden haciendo, comparten experiencia real y crean conexiones para crecer. Acercamos el sector a las aulas y las aulas al sector.",
+  mission: "Acompañamos a quienes empiezan a crecer profesionalmente, combinando conocimiento técnico con actitud, responsabilidad y colaboración.",
+  leadership: "Como Staff Lead de Tech Riders, impulso iniciativas que conectan tecnología, aprendizaje y personas. Me involucro especialmente en formación, eventos y nuevos formatos con los que acercamos la experiencia profesional a quienes están creciendo dentro del sector.",
+  initiatives: [
+    {
+      title: "#FPTour",
+      contribution: "35 sesiones en el último año",
+      description: "Llevamos sesiones técnicas y Power Skills a centros de FP, másteres y universidades para acercar el mundo profesional al aula y compartir lo que realmente ocurre fuera de ella.",
+      href: "https://www.techriders.es/",
+    },
+    {
+      title: "Copilot Dev Days",
+      contribution: "De aprender sobre IA a construir con ella",
+      description: "Un punto de encuentro en Madrid para pasar de hablar de Copilot e IA a experimentar, compartir conocimiento y construir alrededor de estas tecnologías.",
+      href: "https://githubcopilotdevdaysmadrid.techriders.es/",
+    },
+    {
+      title: "Tech Riders League",
+      contribution: "4 eventos · Hackathon final · 5 comunidades",
+      description: "Una experiencia práctica que conecta talento, tecnología y comunidad a través de cuatro jornadas y un hackathon final, colaborando con otras cinco comunidades tecnológicas.",
+      href: null,
+    },
+  ],
+  origin: "Tech Riders nace de la relación con Tajamar para acercar la realidad profesional a las aulas. No pertenece a Tajamar: está impulsada por Tajamar Tech y abierta a todas las personas. Todo el mundo puede ser Tech Rider.",
+  philosophy: "Empezamos donde tú estás. Crecer no es competir, es colaborar. Aquí se viene a aprender, compartir y construir: sin promesas de empleo inmediato ni atajos sin esfuerzo. El camino es real y no se recorre en solitario.",
+  pillars: [
+    { title: "Aprender haciendo", description: "Sesiones, talleres y #FPTour con profesionales en activo, conectados con retos reales." },
+    { title: "Orientación y mentoría", description: "Acompañamiento, entrevistas, habilidades profesionales y orientación de carrera." },
+    { title: "Conectar y crecer", description: "Eventos, pódcast y colaboración para compartir experiencias y oportunidades." },
+  ],
+  activities: "En el programa Arquitectura Moderna trabajamos desde C4 y decisiones arquitectónicas hasta un producto mínimo viable y la comunicación de las decisiones técnicas. También colaboro en mentoría para FP y universidad y en el pódcast de Tech Riders.",
+  volunteering: "Colaboro como voluntario con Junior Achievement España en ORIENTA-T y Emprende por el Clima: orientación académica y profesional, emprendimiento y sostenibilidad.",
+  resources: [
+    { title: "Tutoriales de la comunidad", description: "Recursos técnicos gratuitos sobre Azure, .NET, C#, Docker, Kubernetes y seguridad, escritos por la comunidad y organizados por tecnologías.", label: "Explorar tutoriales", href: "https://www.techriders.es/#tutoriales" },
+    { title: "Eventos con nombres propios", description: "Global Azure Madrid, GitHub Copilot Dev Days, APIAddicts: From API to Agent y EmpleaTech son algunos de los encuentros que recoge la web de Tech Riders.", label: "Ver eventos de Tech Riders", href: "https://www.techriders.es/#eventos" },
+    { title: "Pódcast Tech Riders", description: "Entrevistas con profesionales sobre sus trayectorias, referentes y consejos para quienes empiezan. Disponible en YouTube.", label: "Ver el pódcast en YouTube", href: "https://www.youtube.com/playlist?list=PLBLphAcWtA7A" },
+  ],
+  links: [
+    { label: "Tech Riders", href: "https://www.techriders.es/" },
+    { label: "YouTube de Tech Riders", href: "https://www.youtube.com/@TechRidersMedia" },
+    { label: "GitHub de Tech Riders", href: "https://github.com/TechRiders-Community" },
+  ],
+} as const;
+
+export const impactMetrics = [
+  { value: "+10", label: "Años de experiencia", icon: "graduation" },
+  { value: "+65", label: "Sesiones impartidas", icon: "people" },
+  { value: "+2k", label: "Seguidores", icon: "chart" },
+  { value: "+50", label: "Sesiones organizadas", icon: "calendar" },
+  { value: "8", label: "Participaciones en grandes eventos", icon: "rocket" },
+  { value: "∞", label: "Ganas de seguir aprendiendo", icon: "heart" },
+] as const;
+
+export const speakerCommunities: readonly {
+  title: string;
+  href: string;
+  logo?: string;
+}[] = [
+  { title: "Microsoft 365 Live", href: "https://microsoft365live.github.io/26/", logo: "/images/m365-live.png" },
+  { title: "NetCoreConf", href: "https://www.netcoreconf.com/", logo: "/images/netcoreconf.png" },
+  { title: "Guarandinga TECH · Tenerife Summer Sessions", href: "https://www.youtube.com/@GuarandingaTECH", logo: "/images/guarandinga.png" },
+  { title: "Charlemos de SQL Server", href: "https://linktr.ee/charlemossqlserver", logo: "/images/charlemos-sql-server.png" },
+  { title: "Global Azure", href: "https://globalazure.es/", logo: "/images/global-azure.png" },
+  { title: "GitHub Copilot Dev Days · Madrid", href: "https://githubcopilotdevdaysmadrid.techriders.es/", logo: "/images/copilot-dev-days.png" },
+  { title: "Global AI · AgentCamp Madrid", href: "https://globalai.es/", logo: "/images/global-ai.png" },
+  { title: "EmpleaTech", href: "https://empleatech.es/", logo: "/images/empleatech.png" },
+  { title: "Academyverso", href: "https://www.academyverso.com/", logo: "/images/academyverso.png" },
+  { title: "GitHub Copilot Spain", href: "https://githubcommunity.es/", logo: "/images/github-spain.png" },
+];
+
+export const volunteeringPrograms = [
+  {
+    title: "ORIENTA-T",
+    focus: "Orientación académica y profesional",
+    audience: "De 13 a 17 años · ESO y Bachillerato",
+    description: "Ayuda a jóvenes a reconocer sus intereses y decidir su futuro con talleres sobre habilidades personales y profesiones STEM, visibilizando el papel de la mujer.",
+    href: "https://fundacionjaes.org/programas-educativos/orientacion-laboral/orienta-t/",
+  },
+  {
+    title: "Emprende por el Clima",
+    focus: "Emprendimiento y sostenibilidad",
+    audience: "De 12 a 15 años · Secundaria y FP Básica",
+    description: "El alumnado identifica retos ambientales y crea ideas emprendedoras con impacto positivo, desarrollando creatividad, colaboración y compromiso sostenible.",
+    note: "Evoluciona como InnoVERT por el Clima: economía circular, agricultura regenerativa, turismo sostenible y cooperativismo.",
+    href: "https://fundacionjaes.org/programas-educativos/educacion-emprendedora/emprende-por-el-clima/",
+  },
+] as const;
+
+export type Publication = {
+  slug: string;
+  title: string;
+  category: string;
+  date: string;
+  sourceUrl?: string;
+  image: string;
+};
+
+export type UpcomingEvent = {
+  title: string;
+  description: string;
+  date: string;
+  href: string;
+};
+
+export const publications: readonly Publication[] = [
+  {
+    slug: "legacy-sql-server",
+    title: "No soy DBA, pero sí arquitecto de lo que heredé",
+    category: "SQL Server · Arquitectura · Sistemas heredados",
+    date: "2026-08-06",
+    sourceUrl: "https://es.linkedin.com/pulse/soy-dba-pero-s%C3%AD-arquitecto-de-lo-que-hered%C3%A9-sergio-hierro-sertxito--lfbye",
+    image: "/images/publications/legacy-sql-server.png",
+  },
+  {
+    slug: "coste-ia",
+    title: "La IA me cuesta 185 €... y nunca me había salido tan barata.",
+    category: "IA · GitHub Copilot · Costes",
+    date: "2026-07-22",
+    sourceUrl: "https://es.linkedin.com/pulse/la-ia-me-cuesta-185-y-nunca-hab%C3%ADa-salido-tan-barata-sertxito--fcche",
+    image: "/images/publications/coste-ia.png",
+  },
+  {
+    slug: "agentes-mcp",
+    title: "Eficiencia Real En Sistemas De Agentes MCP",
+    category: "Agentes · MCP · Arquitectura",
+    date: "2026-07-16",
+    sourceUrl: "https://es.linkedin.com/pulse/eficiencia-real-en-sistemas-de-agentes-mcp-sergio-hierro-sertxito--uwtje",
+    image: "/images/publications/agentes-mcp.png",
+  },
+  {
+    slug: "rag-azure-builder",
+    title: "RAG Azure Builder: por qué la arquitectura de tu RAG importa más que el modelo",
+    category: "RAG · Azure · Arquitectura",
+    date: "2026-06-03",
+    sourceUrl: "https://es.linkedin.com/pulse/rag-azure-builder-por-qu%C3%A9-la-arquitectura-de-tu-m%C3%A1s-que-sertxito--mrgwe",
+    image: "/images/publications/rag-azure-builder.png",
+  },
+  {
+    slug: "telemetria-iot",
+    title: "Más telemetría no es mejor IoT. Decidir qué hacer con ella sí.",
+    category: "IoT · Edge · Azure",
+    date: "2026-05-04",
+    sourceUrl: "https://es.linkedin.com/pulse/m%C3%A1s-telemetr%C3%ADa-es-mejor-iot-decidir-qu%C3%A9-hacer-con-ella-sertxito--wcdve",
+    image: "/images/publications/telemetria-iot.png",
+  },
+];
+export const upcomingEvents: readonly UpcomingEvent[] = [
+  {
+    title: "Microsoft 365 Live 2026",
+    description: "Integrando agentes en sistemas empresariales · En línea · 20:00–21:00 (hora de Madrid).",
+    date: "2026-11-07",
+    href: "https://microsoft365live2026.sessionize.com/",
+  },
+];
+
+export const principles = [
+  {
+    number: "01",
+    title: "Entender antes de elegir.",
+    text: "El problema primero. Después, las alternativas, las decisiones y sus consecuencias. La arquitectura no empieza en un catálogo de servicios.",
+    label: "Criterio arquitectónico",
+  },
+  {
+    number: "02",
+    title: "De la idea a la práctica.",
+    text: "Implementar, contrastar con la documentación y comprobar qué ocurre. El código y las pruebas aportan evidencia, no solo una explicación convincente.",
+    label: "Implementación",
+  },
+  {
+    number: "03",
+    title: "Mirar más allá del código.",
+    text: "Seguridad, operación, coste y mantenimiento también forman parte de la decisión. Una solución tiene sentido dentro de su contexto de negocio.",
+    label: "Visión de negocio",
+  },
+] as const;

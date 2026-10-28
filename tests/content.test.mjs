@@ -1,0 +1,282 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { test } from "node:test";
+import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents } from "../lib/content.ts";
+import { readPublication } from "../lib/publications.ts";
+
+const contentSource = readFileSync(new URL("../lib/content.ts", import.meta.url), "utf8");
+const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+const chrome = readFileSync(new URL("../app/site-chrome.tsx", import.meta.url), "utf8");
+const about = readFileSync(new URL("../app/(secciones)/sobre-mi/page.tsx", import.meta.url), "utf8");
+const sections = Object.fromEntries(["sesiones", "proyectos", "contenido", "comunidad"].map((name) => [
+  name, readFileSync(new URL(`../app/(secciones)/${name}/page.tsx`, import.meta.url), "utf8"),
+]));
+
+test("la identidad de marca se comparte entre portada y publicaciones", () => {
+  const brand = readFileSync(new URL("../app/brand.tsx", import.meta.url), "utf8");
+  const publicationsLayout = readFileSync(new URL("../app/articulos/layout.tsx", import.meta.url), "utf8");
+  const mark = readFileSync(new URL("../public/images/sertxito-mark.svg", import.meta.url), "utf8");
+  const icon = readFileSync(new URL("../app/icon.svg", import.meta.url), "utf8");
+  assert.equal((chrome.match(/<Brand \/>/g) ?? []).length, 2);
+  for (const component of ["SiteHeader", "SiteFooter"]) {
+    assert.ok(page.includes(`<${component} home />`));
+    assert.ok(publicationsLayout.includes(`<${component} />`));
+  }
+  assert.match(brand, /\/images\/sertxito-mark\.svg/);
+  assert.doesNotMatch(brand, /Build|Learn|Share|brand-tagline/);
+  assert.doesNotMatch(page, /BUILD\(\)|LEARN\(\)|SHARE\(\)|REPEAT\(\)|Build\. Learn|Mentoring|Arquitectura cloud/);
+  assert.doesNotMatch(page, /Crear\. Aprender|CREAR\(\)|className="manifesto"|OPORTUNIDADES/);
+  assert.match(page, /className="hero-hashtag">#NosPaganPorPensar/);
+  assert.match(chrome, /className="footer-motto">#NosPaganPorPensar/);
+  for (const svg of [mark, icon]) {
+    assert.match(svg, /#007BFF/);
+    assert.match(svg, /#963BFF/);
+    assert.doesNotMatch(svg, /<script|https?:\/\/(?!www\.w3\.org)/);
+  }
+});
+
+test("la tipografía de portada aumenta al 150 % sin zoom ni escalado visual", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const fontSize = (selector) => {
+    const rule = css.slice(css.indexOf(`\n${selector} {`)).split("}")[0];
+    return Number(rule.match(/font-size: ([\d.]+)rem/)[1]) * 16;
+  };
+  assert.equal(fontSize(".hero-description"), 12 * 1.5);
+  assert.equal(fontSize(".feature-card > p"), 11 * 1.5);
+  assert.equal(fontSize("nav a"), 11 * 1.5);
+  assert.equal(fontSize(".publication-list h3, .event-list h3"), 11 * 1.5);
+  assert.doesNotMatch(css, /\bzoom\s*:|transform:\s*scale\(/);
+});
+
+test("los placeholders originales se conservan como referencia y solo se muestran los pendientes", () => {
+  const values = [...Object.values(placeholders), ...channels.map((channel) => channel.placeholder)];
+  assert.equal(values.length, 11);
+  assert.equal(new Set(values).size, 11);
+  for (const value of values) assert.ok(contentSource.includes(value), value);
+  assert.ok(!page.includes("placeholders.portrait"));
+  assert.ok(page.includes("placeholders.resource"));
+  for (const key of ["biography", "project", "contact"]) assert.ok(!page.includes(`placeholders.${key}`), key);
+  assert.ok(!page.includes("{channel.placeholder}"));
+});
+
+test("la navegación apunta a la composición nueva, sin secciones antiguas duplicadas", () => {
+  assert.deepEqual(navigation.map(({ id }) => id), ["sobre-mi", "sesiones", "proyectos", "contenido", "comunidad"]);
+  assert.ok(chrome.includes('href={`/${id}`}'));
+  assert.doesNotMatch(page, /charlas?/i);
+  assert.doesNotMatch(JSON.stringify({ navigation, impactMetrics }), /charlas?/i);
+  for (const { id } of navigation) assert.ok(page.includes(`id="${id}"`), id);
+  assert.doesNotMatch(page, /id="contacto"|href="#contacto"|contact-details|pending-channels|Contacto y redes/);
+  assert.match(page, /href=\{profile\.contactUrl\} target="_blank" rel="noopener noreferrer"/);
+  assert.ok(page.includes('href="#principal"'));
+  assert.ok(page.includes('id="principal"'));
+  assert.match(chrome, /<header className="site-header shell" id=\{home \? "inicio" : undefined\}>/);
+  assert.doesNotMatch(page, /<section[^>]*id="inicio"/);
+  assert.doesNotMatch(page, /id="(?:enfoque|portfolio|recursos)"|className="section /);
+  assert.match(page, /<h2>Contenido/);
+  for (const name of Object.keys(sections)) assert.ok(page.includes(`href="/${name}"`));
+  assert.match(sections.contenido, /href="\/articulos">Ver todos/);
+  assert.match(sections.contenido, /Vídeos en YouTube/);
+  assert.match(sections.contenido, /videoSections\.map/);
+  assert.doesNotMatch(sections.contenido, /videoPlaylists\.map/);
+  assert.match(sections.contenido, /SertxitoLab\.png/);
+  assert.match(sections.contenido, /iaiaYo\.png/);
+  assert.match(sections.contenido, /talks\.jpg/);
+  assert.doesNotMatch(sections.contenido, /Los cinco últimos|Mi canal personal/);
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.content-showcase \.carousel-track > li \{ flex-basis: calc\(\(100% - 36px\) \/ 3\); \}/);
+  assert.doesNotMatch(page.match(/<section className="feature-grid"[\s\S]*?<\/section>/)?.[0] ?? "", /<details|<summary/);
+});
+
+test("la portada conserva los cinco indicadores y las cifras de la referencia del usuario", () => {
+  assert.match(page, /className="hero-portrait-area"/);
+  assert.match(page, /src=\{portrait\}/);
+  assert.doesNotMatch(page, /Sobre mí y mi enfoque|portrait-placeholder|about-details/);
+  assert.match(page, /className="hero-biography" id="sobre-mi"/);
+  assert.deepEqual(impactMetrics.map(({ value, label }) => [value, label]), [
+    ["+10", "Años de experiencia"],
+    ["+65", "Sesiones impartidas"],
+    ["+2k", "Seguidores"],
+    ["+50", "Sesiones organizadas"],
+    ["8", "Participaciones en grandes eventos"],
+    ["∞", "Ganas de seguir aprendiendo"],
+  ]);
+  assert.match(page, /impactMetrics\.map/);
+  assert.doesNotMatch(page, /Canales por confirmar|Principios de trabajo|Foco tecnológico/);
+  assert.equal((page.match(/className="feature-card panel /g) ?? []).length, 4);
+});
+
+test("las publicaciones verificadas tienen portadas locales y están ordenadas por fecha", () => {
+  assert.ok(publications.length >= 5);
+  assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
+  assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
+  for (const publication of publications) {
+    assert.match(publication.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    if (publication.sourceUrl) {
+      const url = new URL(publication.sourceUrl);
+      assert.equal(url.protocol, "https:");
+    }
+    assert.match(publication.image, /^\/images\/publications\/[\w-]+\.png$/);
+    const cover = readFileSync(new URL(`../public${publication.image}`, import.meta.url));
+    assert.deepEqual([...cover.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.ok(cover.readUInt32BE(16) > 0);
+    assert.ok(cover.readUInt32BE(20) > 0);
+  }
+  assert.match(page, /<Image src=\{publication\.image\} alt="" fill sizes="64px"/);
+  assert.match(page, /<Link className="publication-row" href=\{`\/articulos\/\$\{publication\.slug\}`\}/);
+  assert.doesNotMatch(page, /abrir en LinkedIn/);
+});
+
+test("los artículos contienen texto completo en Markdown e imágenes interiores locales", async () => {
+  let imageCount = 0;
+  for (const publication of publications) {
+    const markdown = await readPublication(publication);
+    assert.ok(markdown.length > 1000, publication.slug);
+    assert.doesNotMatch(markdown, /Recomendado por LinkedIn|<script|<iframe|media\.licdn\.com/);
+    assert.match(markdown, /^#{2,3} /m);
+    for (const [, image] of markdown.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+      assert.match(image, /^\/images\/publications\/[\w-]+\.(?:png|jpg|webp)$/);
+      assert.ok(readFileSync(new URL(`../public${image}`, import.meta.url)).length > 0);
+      imageCount++;
+    }
+  }
+  assert.ok(imageCount >= 9);
+  await assert.rejects(readPublication({ ...publications[0], slug: "../secreto" }), /Slug de publicación no válido/);
+  await assert.rejects(readPublication({ ...publications[0], slug: "no-existe" }), { code: "ENOENT" });
+});
+
+test("la agenda contiene el evento confirmado en Sessionize y la cabecera no duplica contacto", () => {
+  assert.deepEqual(upcomingEvents, [{
+    title: "Microsoft 365 Live 2026",
+    description: "Integrando agentes en sistemas empresariales · En línea · 20:00–21:00 (hora de Madrid).",
+    date: "2026-11-07",
+    href: "https://microsoft365live2026.sessionize.com/",
+  }]);
+  for (const event of upcomingEvents) {
+    assert.match(event.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(Number.isFinite(Date.parse(event.date)));
+    assert.equal(new URL(event.href).protocol, "https:");
+  }
+  assert.match(page, /publications\.slice\(0, 5\)\.map/);
+  assert.match(page, /upcomingEvents\.map/);
+  assert.match(page, /Sin publicaciones todavía/);
+  assert.match(page, /Sin fechas anunciadas/);
+  assert.match(page, /Próximos eventos/);
+  assert.match(page, /Últimas publicaciones/);
+  assert.doesNotMatch(page, /Últimos artículos/);
+  assert.match(chrome, /<div className="header-actions"><SocialLinks \/><\/div>/);
+});
+
+test("las redes recuperadas tienen destinos explícitos", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(chrome, /data-platform=\{channel\.name\}/);
+  assert.match(css, /\.social-icon \{[^}]*width: 48px; height: 48px/);
+  assert.match(css, /\.social-icon svg \{ width: 28px; height: 28px/);
+  for (const { name } of channels) assert.ok(css.includes(`[data-platform="${name}"]`));
+  assert.deepEqual(channels.map(({ name }) => name), ["LinkedIn", "GitHub", "YouTube", "Instagram", "TikTok", "X"]);
+  assert.deepEqual(channels.filter(({ url }) => !url).map(({ name }) => name), []);
+  assert.deepEqual(channels.filter(({ url }) => url).map(({ name, url }) => [name, url]), [
+    ["LinkedIn", "https://www.linkedin.com/in/shierroc/"],
+    ["GitHub", "https://github.com/Sertxito"],
+    ["YouTube", "https://www.youtube.com/@sertxito"],
+    ["Instagram", "https://www.instagram.com/sertxito/"],
+    ["TikTok", "https://www.tiktok.com/@sertxito"],
+    ["X", "https://x.com/Sertxito"],
+  ]);
+  assert.doesNotMatch(page, /href=["'](?:https?:|mailto:|javascript:|#["'])/);
+  assert.equal((chrome.match(/<SocialLinks \/>/g) ?? []).length, 2);
+  for (const { name } of channels) {
+    assert.ok(chrome.includes(`${name}:`), `Falta icono de ${name}`);
+  }
+  assert.match(chrome, /aria-label=\{`\$\{channel\.name\}: enlace pendiente`\}/);
+  assert.match(chrome, /href=\{channel\.url\} target="_blank" rel="noopener noreferrer"/);
+});
+
+test("las páginas permanecen en el servidor, sin recursos ni scripts externos", () => {
+  for (const file of readdirSync(new URL("../app", import.meta.url)).filter((name) => /\.(tsx|css)$/.test(name))) {
+    const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /next\/font\/google|<script\b|<iframe\b/);
+    if (file !== "video-playlist.tsx") assert.doesNotMatch(source, /https?:\/\//);
+    else assert.match(source, /src=\{`\/images\/videos\//);
+    if (file !== "content-carousel.tsx") assert.doesNotMatch(source, /["']use client["']/);
+  }
+  assert.match(layout, /<html lang="es">/);
+  assert.doesNotMatch(layout, /canonical|metadataBase/);
+});
+
+test("el perfil recuperado aporta biografía, sesiones y repos públicos sin datos privados", () => {
+  assert.equal(profile.sourceUrl, "https://sessionize.com/sertxito/");
+  assert.equal(profile.contactUrl, channels.find(({ name }) => name === "LinkedIn").url);
+  assert.match(profile.role, /Avanade/);
+  assert.equal(profile.biography.length, 3);
+  assert.equal(projects.length, 10);
+  assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
+  assert.ok(!projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
+  assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
+  assert.equal(talks.length, 10);
+  assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
+  assert.match(sections.sesiones, /session-grid/);
+  assert.match(sections.proyectos, /project-grid/);
+  assert.doesNotMatch(page, /Todos los artículos/);
+  for (const project of projects) {
+    assert.ok(project.title && project.description && project.category);
+    assert.ok(project.href.startsWith("https://github.com/Sertxito/"));
+    assert.doesNotMatch(project.category, /Ejercicio|Fork|Perfil/);
+    assert.doesNotMatch(project.href, /\/(?:skills-[^/]+|platform-tech-riders|awesome-copilot|spec-kit|Sertxito)$/);
+    assert.doesNotMatch(project.href, /boost-dba$/);
+  }
+  for (const talk of talks) assert.ok(talk.href.startsWith("https://sessionize.com/s/sertxito/"));
+  assert.equal(community.role, "Staff Lead");
+  assert.equal(community.initiatives.length, 3);
+  assert.equal(community.initiatives[0].contribution, "35 sesiones en el último año");
+  assert.match(community.summary, /conecta/);
+  assert.match(community.leadership, /formación, eventos y nuevos formatos/);
+  for (const initiative of community.initiatives) {
+    assert.ok(initiative.title && initiative.contribution && initiative.description);
+  }
+  assert.deepEqual(community.initiatives.map(({ title }) => title), ["#FPTour", "Copilot Dev Days", "Tech Riders League"]);
+  assert.deepEqual(community.initiatives.map(({ href }) => href), [
+    "https://www.techriders.es/",
+    "https://githubcopilotdevdaysmadrid.techriders.es/",
+    null,
+  ]);
+  assert.deepEqual(community.initiatives.map(({ contribution }) => contribution), [
+    "35 sesiones en el último año",
+    "De aprender sobre IA a construir con ella",
+    "4 eventos · Hackathon final · 5 comunidades",
+  ]);
+  assert.match(community.initiatives[2].description, /cuatro jornadas y un hackathon final/);
+  assert.match(community.origin, /No pertenece a Tajamar/);
+  assert.match(community.philosophy, /sin promesas de empleo inmediato/);
+  for (const key of ["leadership", "initiatives"]) {
+    assert.ok(sections.comunidad.includes(`community.${key}`), key);
+  }
+  assert.match(sections.comunidad, /Mi aportación a la comunidad va mucho más allá de hacer sesiones/);
+  assert.match(sections.comunidad, /tecnología, experiencia profesional y personas/);
+  assert.match(page, /profile\.introduction\.map/);
+  assert.doesNotMatch(page, /profile\.biography\.map/);
+  assert.match(about, /profile\.biography\.map/);
+  assert.equal(profile.introduction.length, 4);
+  const heroActions = page.match(/<div className="hero-actions">([\s\S]*?)<\/div>/)?.[1];
+  assert.equal((heroActions?.match(/<Link /g) ?? []).length, 1);
+  assert.match(heroActions, /href="\/sobre-mi"/);
+  assert.match(sections.proyectos, /projects\.map/);
+  assert.match(sections.sesiones, /talks\.map/);
+  assert.match(sections.comunidad, /Tech Riders/);
+  assert.match(sections.comunidad, /src="\/images\/techriders-logo\.png"/);
+  assert.doesNotMatch(sections.comunidad, /community\.(origin|activities|resources)|Origen y comunidad abierta|Formación y otras colaboraciones|Tech Riders en acción/);
+  assert.doesNotMatch(sections.comunidad, /community\.(mission|philosophy)|community-manifesto/);
+  assert.match(sections.comunidad, /community-page-heading/);
+  assert.match(sections.comunidad, /Donde me implico especialmente/);
+  assert.match(sections.comunidad, /Copilot Dev Days/);
+  assert.match(sections.comunidad, /Tech Riders League/);
+  assert.match(sections.comunidad, /community-initiative-grid/);
+  assert.match(sections.comunidad, /volunteering-programs/);
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.volunteering-programs \{[^}]*grid-template-columns:\s*minmax\(0,\s*\.4fr\)\s+minmax\(0,\s*\.6fr\);/);
+  assert.match(css, /\.volunteering-programs \{[^}]*grid-auto-rows:\s*1fr;/);
+  assert.match(css.match(/\.volunteering-program \{[^}]+\}/)?.[0] ?? "", /height:\s*100%/);
+  assert.doesNotMatch(sections.contenido, /Mi canal personal: @sertxito/);
+  const recovered = JSON.stringify({ profile, projects, talks, community, channels });
+  assert.doesNotMatch(recovered, /gmail\.com|API_KEY|Bearer |conversaciones|certificaci[oó]n|1\.950|395|279/i);
+});
