@@ -221,7 +221,7 @@ a.certification-card:hover { border-color: var(--violet); }
   .project-grid, .session-grid { grid-template-columns: 1fr; }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 22px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height, 180px) + 16px); }
 body { margin: 0; background: radial-gradient(ellipse at 95% 0%, #7c3aed38, transparent 38%), radial-gradient(ellipse at 0% 25%, #007bff18, transparent 38%), radial-gradient(ellipse at 85% 75%, #7c3aed24, transparent 42%), var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 .brand-link { display: inline-flex; flex-shrink: 0; }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); }
@@ -246,7 +246,7 @@ details > summary::-webkit-details-marker { display: none; }
 .skip-link { position: fixed; z-index: 10; top: 10px; left: 10px; padding: 12px 16px; background: var(--blue); color: #07101b; border-radius: 6px; transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
 .panel { border: 1px solid var(--panel-border, #253247); border-radius: 11px; background: linear-gradient(135deg, var(--panel-tint, #172336ba), #10151ef2 85%); box-shadow: inset 0 1px #ffffff04, 0 8px 25px #0000001c; }
-.site-header { display: flex; min-height: 67px; align-items: center; gap: 30px; border-bottom: 1px solid #ffffff0a; }
+.site-header { position: sticky; top: 0; z-index: 5; display: flex; min-height: 67px; align-items: center; gap: 30px; border-bottom: 1px solid #ffffff0a; background: #0b0f1af5; backdrop-filter: blur(12px); box-shadow: 0 8px 20px #0003; }
 .site-header { flex-wrap: wrap; }
 .site-header nav { min-width: 0; }
 .site-header nav ul { flex-wrap: wrap; }
@@ -469,8 +469,8 @@ h1 span { background: linear-gradient(100deg, #38a9ff, #8e8aff); color: transpar
 .not-found-explore a:hover { border-color: var(--blue); background: #0a2749cc; }
 .not-found-explore a span { color: #9fb3d0; font-size: .8125rem; }
 /* Desde 1100px la ilustración y el texto escalan juntos en un escenario 3:2, sin recortes; los mínimos en rem mantienen el texto legible y ampliable con zoom. */
-@media (min-width: 1100px) and (min-height: 700px) {
-  .not-found-stage { display: block; width: min(100vw, 150svh); aspect-ratio: 3 / 2; container-type: inline-size; }
+@media (min-width: 1100px) {
+  .not-found-stage { display: block; width: 100%; aspect-ratio: 3 / 2; container-type: inline-size; }
   .not-found-artwork { position: absolute; z-index: 0; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: contain; }
   .not-found-shade { position: absolute; z-index: 1; display: block; inset: 0; background: linear-gradient(90deg, #06152d 0%, #06152d 29.5%, #06152dcc 33%, #06152d00 39%); }
   .not-found-content { position: absolute; z-index: 2; top: 0; left: 0; width: 36cqw; max-width: none; margin: 0; padding: 6cqw 0 0 4.5cqw; }
