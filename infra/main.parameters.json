@@ -11,6 +11,7 @@
     "webAppName": { "value": "app-sertxito-prod-a96f" },
     "logAnalyticsName": { "value": "log-sertxito-prod-a96f" },
     "appInsightsName": { "value": "appi-sertxito-prod-a96f" },
-    "pipelineIdentityName": { "value": "id-sertxito-cicd-a96f" }
+    "pipelineIdentityName": { "value": "id-sertxito-cicd-a96f" },
+    "githubOidcSubject": { "value": "repo:Sertxito@25170262/web@1437160341:environment:production" }
   }
 }
