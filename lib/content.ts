@@ -41,9 +41,17 @@ export const profile = {
     "Construyo, comparto y acompaño a quienes empiezan.\nPorque la tecnología va de personas.",
   ],
   biography: [
-    "Llevo más de 10 años trabajando en desarrollo de software, arquitectura y soluciones en la nube, principalmente con .NET y Azure. Durante este tiempo he tocado muchas tecnologías, arquitecturas y formas de hacer las cosas, pero cada vez tengo más claro que lo importante no es utilizar lo último, sino entender bien el problema y encontrar la solución que tenga sentido para quien la construye, quien la mantiene y quien finalmente la utiliza.",
-    "Con los años también he descubierto que disfruto casi tanto compartiendo tecnología como construyéndola. Por eso compagino mi trabajo como consultor en Avanade con formación, mentoría, sesiones y mucha comunidad. Como Staff Lead de Tech Riders intento aportar mi granito de arena para que otras personas puedan aprender, experimentar, conocer la realidad de nuestra profesión y encontrar oportunidades para seguir creciendo. Y cuando me subo a un escenario, normalmente voy a contar precisamente eso: problemas reales, decisiones, aprendizajes, algún que otro golpe contra la pared y lo que hemos sacado de todo ello.",
-    "Esta web es donde intento juntar todas esas partes: tecnología, proyectos, comunidad y todo lo que voy aprendiendo por el camino. Encontrarás cosas que he construido, sesiones que he dado, contenido que voy compartiendo y probablemente algún experimento nuevo en el que me haya metido. Si algo de lo que encuentras por aquí te sirve, te hace pensar o nos da una excusa para intercambiar experiencias, entonces esta web ya habrá cumplido su propósito.",
+    "Soy Guayekano, mitad guadarrameño y mitad vallecano. Vamos, que vivo entre Guadarrama, calidad cercana, y esas casas tras el Bulevar de las que habla Duro Galván.",
+    "Siempre digo que trabajo en tecnología porque no pagan por conocer personas. La suerte es que se me da bien: me gusta resolver problemas, entender cómo funcionan las cosas, romper alguna por el camino y buscar la forma de volver a montarla un poco mejor.",
+    "Y claro, como además tengo la mala costumbre de compartir lo que aprendo en comunidad, dar ponencias, montar cosas y meterme en todos los fregados posibles, al final termino conociendo a un montón de gente.",
+    "Así que… ¿me están pagando por conocer personas?",
+    "No. #NosPaganPorPensar.",
+    "Pero si mientras pensamos, construimos y resolvemos problemas podemos rodearnos de personas maravillosas, mucho mejor 🫶",
+    "Cuando consigo despegarme del ordenador, soy de montaña, viajar, festivales, una cerveza con amigos y cualquier plan que empiece con “vamos a…” y tenga bastantes posibilidades de acabar en una buena historia.",
+    "Tampoco soy demasiado de correr para llegar. Prefiero disfrutar del viaje, perderme un poco de vez en cuando y ver quién aparece por el camino. Porque, como dicen La Pegatina, “lo bonito del camino es el camino y no el destino”.",
+    "Y quizá por eso, si miro hacia atrás, lo mejor que me ha dado la tecnología nunca ha sido una tecnología. Han sido todas esas personas que me he ido encontrando por el camino.",
+    "Y al final, sea en Guadarrama o cantando en Payaso Fofó, solo queda decirlo como Celtas Cortos...",
+    "Nos vemos en los bares.",
   ],
   sourceUrl: "https://sessionize.com/sertxito/",
   contactUrl: "https://www.linkedin.com/in/shierroc/",
@@ -217,10 +225,10 @@ export const community = {
 
 export const impactMetrics = [
   { value: "+10", label: "Años de experiencia", icon: "graduation" },
-  { value: "+65", label: "Sesiones impartidas", icon: "people" },
+  { value: "+65", label: "Sesiones impartidas", icon: "microphone" },
   { value: "+2k", label: "Seguidores", icon: "chart" },
   { value: "+50", label: "Sesiones organizadas", icon: "calendar" },
-  { value: "8", label: "Participaciones en grandes eventos", icon: "rocket" },
+  { value: "+10", label: "Presencias en grandes eventos al año", icon: "people" },
   { value: "∞", label: "Ganas de seguir aprendiendo", icon: "heart" },
 ] as const;
 
@@ -273,6 +281,7 @@ export type UpcomingEvent = {
   description: string;
   date: string;
   href: string;
+  theme: "organizer" | "speaker" | "youtube";
 };
 
 export const publications: readonly Publication[] = [
@@ -319,10 +328,39 @@ export const publications: readonly Publication[] = [
 ];
 export const upcomingEvents: readonly UpcomingEvent[] = [
   {
+    title: "Keynote · Copilot Dev Students",
+    description: "Dev Days Students Madrid · Desarrollo con IA y comunidad.",
+    date: "2026-11-06",
+    href: "https://luma.com/e7xm7045",
+    theme: "organizer",
+  },
+  {
     title: "Microsoft 365 Live 2026",
     description: "Integrando agentes en sistemas empresariales · En línea · 20:00–21:00 (hora de Madrid).",
     date: "2026-11-07",
-    href: "https://microsoft365live2026.sessionize.com/",
+    href: "https://microsoft365live.github.io/26/",
+    theme: "speaker",
+  },
+  {
+    title: "Estreno Temporada\u00a03 · Tech Riders Talks",
+    description: "Arranca una nueva temporada de conversaciones en Tech Riders.",
+    date: "2026-11-09",
+    href: "https://www.youtube.com/@TechRidersMedia",
+    theme: "youtube",
+  },
+  {
+    title: "Estreno · SertxitoLab",
+    description: "Código, demos y experimentos para aprender haciendo.",
+    date: "2026-11-12",
+    href: "https://www.youtube.com/@sertxito",
+    theme: "youtube",
+  },
+  {
+    title: "Estreno · iaiaYo",
+    description: "IA, tecnología, comunidad y reflexiones sin filtros.",
+    date: "2026-11-15",
+    href: "https://www.youtube.com/@sertxito",
+    theme: "youtube",
   },
 ];
 

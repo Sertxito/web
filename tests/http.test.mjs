@@ -87,7 +87,15 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
     assert.ok(html.includes(event.description));
     assert.ok(html.includes(`dateTime="${event.date}"`));
     assert.ok(html.includes(`href="${event.href}"`));
+    assert.ok(html.includes(`data-theme="${event.theme}"`));
   }
+  const agenda = html.match(/<ul class="event-list">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(agenda);
+  assert.equal([...agenda.matchAll(/<li\b/g)].length, 5);
+  assert.equal([...agenda.matchAll(/<a\b/g)].length, 5);
+  assert.equal([...agenda.matchAll(/<h3><a\b/g)].length, 5);
+  assert.doesNotMatch(agenda, /class="feature-link"/);
+  assert.doesNotMatch(agenda, /sessionize\.com/);
   assert.equal([...html.matchAll(/class="social-links"/g)].length, 2);
   for (const { name, url } of channels) {
     const label = url ? `${name} \\(nueva pestaña\\)` : `${name}: enlace pendiente`;
@@ -114,6 +122,23 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.doesNotMatch(pages[path], /<details|<summary/);
   }
   for (const paragraph of profile.biography) assert.ok(pages["sobre-mi"].includes(paragraph));
+  const story = pages["sobre-mi"].match(/<section class="about-story" aria-label="Historia personal">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(story, "La biografía conserva una sección con nombre accesible.");
+  assert.doesNotMatch(story, /Lo bonito del camino/);
+  assert.match(story, /<img[^>]+alt="Ilustración de amigos entre la montaña de Guadarrama y Vallecas, con viajes, festivales, tecnología y comunidad\."/);
+  assert.match(story, /Guayekano/);
+  assert.deepEqual(
+    [...story.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(([, paragraph]) => paragraph),
+    profile.biography,
+    "La presentación se sirve completa, en orden y con un párrafo semántico por bloque.",
+  );
+  assert.ok(profile.biography[0].startsWith("Soy Guayekano, mitad guadarrameño y mitad vallecano."));
+  assert.match(profile.biography[0], /de las que habla Duro Galván\./);
+  assert.doesNotMatch(profile.biography[0], /hablaba Duro Galván/);
+  assert.equal(profile.biography.at(-1), "Nos vemos en los bares.");
+  assert.doesNotMatch(pages["sobre-mi"], /Soy Sergio Hierro, aunque|Construir, compartir y seguir aprendiendo|Llevo más de 10 años trabajando/);
+  assert.match(pages["sobre-mi"], /href="#lectura">Saltar al contenido<\/a>/);
+  assert.match(pages["sobre-mi"], /<main class="about-page" id="lectura" tabindex="-1">/);
   assert.ok(pages["sobre-mi"].includes(credentials.transcriptUrl.replaceAll("&", "&amp;")));
   assert.equal(credentials.certifications.length, 4);
   assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|>Azure Fundamentals</);
