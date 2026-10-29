@@ -82,7 +82,7 @@ export default function Home() {
             <Image src={quoteImage} alt="Sertxito: La tecnología es más potente cuando mejora la vida de las personas." sizes="(max-width: 760px) 100vw, 33vw" />
           </figure>
           <section className="updates-card panel" id="publicaciones" aria-labelledby="publications-title">
-            <div className="panel-heading"><h2 id="publications-title">Últimas publicaciones</h2><span className="panel-status">{publications.length ? `${publications.length} publicaciones` : "Sin publicaciones todavía"}</span></div>
+            <div className="panel-heading"><h2 id="publications-title">Últimas publicaciones</h2>{!publications.length && <span className="panel-status">Sin publicaciones todavía</span>}</div>
             {publications.length ? (
               <ul className="publication-list">{publications.slice(0, 5).map((publication) => (
                 <li key={publication.slug}>
@@ -97,7 +97,7 @@ export default function Home() {
               <div className="empty-state"><span className="empty-icon"><Icon name="edit" /></span><h3>Las próximas ideas irán aquí.</h3><p>Artículos y vídeos sobre tecnología, decisiones y experiencias.</p><details><summary>Contenido pendiente</summary><p className="placeholder">{placeholders.resource}</p></details></div>
             )}
           </section>
-          <section className="updates-card" id="eventos" aria-labelledby="events-title">
+          <section className="updates-card panel" id="eventos" aria-labelledby="events-title">
             <div className="panel-heading"><h2 id="events-title">Próximos eventos</h2><a href={profile.contactUrl} target="_blank" rel="noopener noreferrer">Proponer un encuentro</a></div>
             {upcomingEvents.length ? (
               <ul className="event-list">{upcomingEvents.map((event) => <li key={`${event.date}-${event.title}`} data-theme={event.theme}><time className="event-date" dateTime={event.date}><span>{new Date(event.date).toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" })}</span><strong>{new Date(event.date).getUTCDate()}</strong></time><div><h3><a href={event.href} target="_blank" rel="noopener noreferrer">{event.title}<span className="sr-only"> (nueva pestaña)</span></a></h3><p>{event.description}</p></div></li>)}</ul>
