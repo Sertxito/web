@@ -126,6 +126,19 @@ test("la portada conserva los cinco indicadores y las cifras de la referencia de
   assert.equal((page.match(/className="feature-card panel /g) ?? []).length, 4);
 });
 
+test("la portada muestra las cinco publicaciones recientes sin contador y alinea las secciones", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(page, /publications\.slice\(0, 5\)/);
+  assert.doesNotMatch(page, /publications\.length.*\$\{publications\.length\} publicaciones/);
+  assert.match(page, /Sin publicaciones todavía/);
+  assert.match(page, /className="updates-card panel" id="eventos"/);
+  assert.match(css, /\.feature-grid \{[^}]*margin: 13px 0 28px;/);
+  assert.match(css, /\.editorial-grid \{[^}]*margin-bottom: 28px;/);
+  assert.match(css, /@media \(min-width: 481px\) \{\s+\.editorial-grid > \.updates-card \{ display: flex; flex-direction: column; \}\s+\.editorial-grid \.publication-list, \.editorial-grid \.event-list \{ display: grid; flex: 1; grid-auto-rows: 1fr; \}/);
+  assert.match(css, /\.quote-card \{ grid-column: 1 \/ -1; aspect-ratio: 16 \/ 9; align-self: stretch; position: relative; \}/);
+  assert.match(css, /\.quote-card img \{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; \}/);
+});
+
 test("las publicaciones verificadas tienen portadas locales y están ordenadas por fecha", () => {
   assert.ok(publications.length >= 5);
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
