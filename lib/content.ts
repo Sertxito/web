@@ -286,6 +286,13 @@ export type UpcomingEvent = {
 
 export const publications: readonly Publication[] = [
   {
+    slug: "mi-web-mis-reglas",
+    title: "Del «estaría guapo hacer esto» al «vamos a probarlo»",
+    category: "Desarrollo con IA · Next.js · MCPEE",
+    date: "2026-10-29",
+    image: "/images/publications/mi-web-mis-reglas.png",
+  },
+  {
     slug: "legacy-sql-server",
     title: "No soy DBA, pero sí arquitecto de lo que heredé",
     category: "SQL Server · Arquitectura · Sistemas heredados",

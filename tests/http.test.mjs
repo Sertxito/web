@@ -74,7 +74,8 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
   assert.doesNotMatch(html, /class="speaker-events panel"/);
   assert.doesNotMatch(html, /href="#inicio">Inicio<\/a>/);
   assert.ok(html.includes("Próximos eventos"));
-  assert.ok(html.includes(`${publications.length} publicaciones`));
+  assert.equal([...html.matchAll(/class="publication-row"/g)].length, 5);
+  assert.doesNotMatch(html, /\d+ publicaciones/);
   assert.doesNotMatch(html, /Sin publicaciones todavía/);
   assert.match(html, /id="contenido"/);
   for (const path of ["sesiones", "proyectos", "contenido", "comunidad"]) assert.ok(html.includes(`href="/${path}"`));
