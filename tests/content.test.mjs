@@ -261,7 +261,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(profile.biography.length, 11);
   assert.equal(projects.length, 10);
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
-  assert.ok(!projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
+  assert.ok(projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
   assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
   assert.equal(talks.length, 10);
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
