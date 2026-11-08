@@ -60,10 +60,11 @@ export const profile = {
 export const credentials = {
   transcriptUrl: "https://learn.microsoft.com/es-es/users/sergiohierro/transcript/d5e11cyz8lreyqy?tab=credentials-tab",
   certifications: [
-    { title: "Azure AI Engineer Associate", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-ai-engineer/" },
-    { title: "Azure Developer Associate", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-developer/" },
-    { title: "DevOps Engineer Expert", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/devops-engineer/" },
-    { title: "Azure Data Fundamentals", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-data-fundamentals/" },
+    { title: "GitHub Copilot", issuer: "GitHub Certification", image: "/images/github-copilot-certification.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/github-copilot?source=docs&tab=credentials-tab" },
+    { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-ai-engineer/" },
+    { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-developer/" },
+    { title: "DevOps Engineer Expert", issuer: "Microsoft Certified", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/devops-engineer/" },
+    { title: "Azure Data Fundamentals", issuer: "Microsoft Certified", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-data-fundamentals/" },
   ],
   earlier: [
     { title: "Microsoft Certified Solutions Developer: Web Applications", image: "/images/microsoft-mcsd.svg" },
@@ -142,6 +143,12 @@ export const projects = [
     description: "Demos de Netcoreconf 2026 que comparan una API REST y herramientas MCP con Copilot; ambas comparten casos de uso y SQLite, con observabilidad en Aspire.",
     href: "https://github.com/Sertxito/netcoreconf2026",
   },
+  {
+    title: "Microsoft Live: búsqueda de tutoriales",
+    category: "Demo técnica",
+    description: "Tres demos de búsqueda con .NET y Azure AI Search: API REST, herramienta MCP para Postman y una integración con Copilot Studio, cuyo uso depende de las políticas DLP del entorno.",
+    href: "https://github.com/Sertxito/microsoft-live",
+  },
 ] as const;
 
 export const talks = [
@@ -157,7 +164,23 @@ export const talks = [
   { title: "Desacopla y vencerás", description: "Claves para separar responsabilidades, simplificar problemas y crear arquitecturas sólidas y adaptables a cualquier framework.", href: "https://sessionize.com/s/sertxito/desacopla-y-venceras/166511" },
 ] as const;
 
-export const videoPlaylists = [
+type PlaylistVideo = {
+  id: string;
+  title: string;
+  premiere?: {
+    date: string;
+    label: string;
+  };
+};
+
+type VideoPlaylist = {
+  title: string;
+  id: string;
+  description: string;
+  videos: readonly PlaylistVideo[];
+};
+
+export const videoPlaylists: readonly VideoPlaylist[] = [
   { title: "SertxitoLab", id: "PLO-_RazBIe6M", description: "Código, demos y experimentos: aprender tecnología metiendo las manos en ella.", videos: [] },
   { title: "iaiaYo", id: "PLAwcntjsKdkk", description: "IA, tecnología, comunidad y reflexiones personales. La vida, mejor sin filtros.", videos: [] },
   { title: "Sesiones", id: "PLKhk-tC3DE3o", description: "Sesiones completas: problemas reales, decisiones y aprendizajes compartidos.", videos: [
@@ -168,13 +191,14 @@ export const videoPlaylists = [
     { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
   ] },
   { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
+    { id: "5J9JZKrNXyI", title: "Nuevo episodio de Tech Riders Talks - Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", premiere: { date: "2026-11-09T09:00:00+01:00", label: "9 nov · 9:00" } },
     { id: "loNECO-PUuw", title: "De alumnos a Tech Riders: un año de aprendizaje, comunidad y mucho cachondeo | Salero de Ming" },
     { id: "Oa9f7FS0o5U", title: "Del máster al proyecto real: primeros pasos como desarrolladoras | Mónica Delgado y Marta Fraile" },
     { id: "LY5Ye8bvYJs", title: "Cuando una web no habla: accesibilidad en primera persona | Karina Ramírez y Ramón Corominas" },
     { id: "KgqzHLnNniA", title: "Realidad Extendida, UX y diseño inmersivo: cuando la tecnología desaparece | Estefany Duran" },
     { id: "obJvg2uHrR0", title: "UX, accesibilidad y diseño de producto: crea experiencias que todos entiendan | Jorge Barriobero" },
   ] },
-] as const;
+];
 
 export const community = {
   role: "Staff Lead",
@@ -335,20 +359,6 @@ export const publications: readonly Publication[] = [
 ];
 export const upcomingEvents: readonly UpcomingEvent[] = [
   {
-    title: "Keynote · Copilot Dev Students",
-    description: "Dev Days Students Madrid · Desarrollo con IA y comunidad.",
-    date: "2026-11-06",
-    href: "https://luma.com/e7xm7045",
-    theme: "organizer",
-  },
-  {
-    title: "Microsoft 365 Live 2026",
-    description: "Integrando agentes en sistemas empresariales · En línea · 20:00–21:00 (hora de Madrid).",
-    date: "2026-11-07",
-    href: "https://microsoft365live.github.io/26/",
-    theme: "speaker",
-  },
-  {
     title: "Estreno Temporada\u00a03 · Tech Riders Talks",
     description: "Arranca una nueva temporada de conversaciones en Tech Riders.",
     date: "2026-11-09",
@@ -368,6 +378,13 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     date: "2026-11-15",
     href: "https://www.youtube.com/@sertxito",
     theme: "youtube",
+  },
+  {
+    title: "Encontré el experimento perfecto. ¿Y ahora qué?",
+    description: "Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026.",
+    date: "2026-12-11",
+    href: "https://christmaspowerdataplatform.com/",
+    theme: "speaker",
   },
 ];
 

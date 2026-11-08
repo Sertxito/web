@@ -92,9 +92,9 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
   }
   const agenda = html.match(/<ul class="event-list">([\s\S]*?)<\/ul>/)?.[1];
   assert.ok(agenda);
-  assert.equal([...agenda.matchAll(/<li\b/g)].length, 5);
-  assert.equal([...agenda.matchAll(/<a\b/g)].length, 5);
-  assert.equal([...agenda.matchAll(/<h3><a\b/g)].length, 5);
+  assert.equal([...agenda.matchAll(/<li\b/g)].length, upcomingEvents.length);
+  assert.equal([...agenda.matchAll(/<a\b/g)].length, upcomingEvents.length);
+  assert.equal([...agenda.matchAll(/<h3><a\b/g)].length, upcomingEvents.length);
   assert.doesNotMatch(agenda, /class="feature-link"/);
   assert.doesNotMatch(agenda, /sessionize\.com/);
   assert.equal([...html.matchAll(/class="social-links"/g)].length, 2);
@@ -141,7 +141,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages["sobre-mi"], /href="#lectura">Saltar al contenido<\/a>/);
   assert.match(pages["sobre-mi"], /<main class="about-page" id="lectura" tabindex="-1">/);
   assert.ok(pages["sobre-mi"].includes(credentials.transcriptUrl.replaceAll("&", "&amp;")));
-  assert.equal(credentials.certifications.length, 4);
+  assert.equal(credentials.certifications.length, 5);
+  assert.equal(credentials.certifications[0].title, "GitHub Copilot");
+  assert.equal(credentials.certifications[0].issuer, "GitHub Certification");
   assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|>Azure Fundamentals</);
   for (const { title, image } of [...credentials.certifications, ...credentials.earlier]) {
     assert.ok(pages["sobre-mi"].includes(title));
@@ -153,19 +155,22 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(pages["sobre-mi"], /credential-symbol/);
   for (const certification of credentials.certifications) {
     assert.ok(pages["sobre-mi"].includes(certification.title));
-    assert.ok(pages["sobre-mi"].includes(`href="${certification.href}"`));
+    assert.ok(pages["sobre-mi"].includes(`href="${certification.href.replaceAll("&", "&amp;")}"`));
   }
   for (const level of ["associate", "expert", "fundamentals", "specialty", "mcsa", "mcsd", "general"]) {
     const badge = await fetch(new URL(`/images/microsoft-${level}.svg`, base));
     assert.equal(badge.status, 200);
     assert.match(badge.headers.get("content-type"), /image\/svg\+xml/);
   }
+  const githubCopilotBadge = await fetch(new URL("/images/github-copilot-certification.svg", base));
+  assert.equal(githubCopilotBadge.status, 200);
+  assert.match(githubCopilotBadge.headers.get("content-type"), /image\/svg\+xml/);
   assert.ok(pages["sobre-mi"].includes(credentials.historical));
   assert.match(pages["sobre-mi"], /class="credential-status">Histórica<\/p><h3>Azure IoT Developer Specialty<\/h3>/);
   assert.doesNotMatch(pages["sobre-mi"], /Expirada|expirada/);
   assert.equal(credentials.additional.length, 4);
   assert.doesNotMatch(pages["sobre-mi"], /Ver en mi expediente|La vigencia y los detalles actualizados|Fuente: mi expediente público/);
-  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, 5);
+  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, 6);
   for (const credential of credentials.additional) {
     assert.ok(pages["sobre-mi"].includes(credential.title));
     if ("description" in credential) assert.ok(!pages["sobre-mi"].includes(credential.description));
@@ -206,11 +211,18 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.ok(pages.contenido.includes(`href="https://www.youtube.com/playlist?list=${playlist.id}"`));
     for (const video of playlist.videos) {
       assert.ok(pages.contenido.includes(video.title.replaceAll("&", "&amp;")) || pages.contenido.includes(video.title));
+      if (video.premiere) {
+        assert.ok(pages.contenido.includes("Estreno · "));
+        assert.ok(pages.contenido.includes(`dateTime="${video.premiere.date}"`));
+        continue;
+      }
       const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
       assert.equal(thumbnail.status, 200);
       assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
     }
   }
+  assert.ok(pages.contenido.includes("Nuevo episodio de Tech Riders Talks"));
+  assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
   assert.equal(speakerCommunities.length, 10);
@@ -369,7 +381,7 @@ test("las URLs antiguas redirigen permanentemente al archivo y a cada artículo"
   }
 });
 
-test("la hoja de estilos enlazada se sirve correctamente con el layout nuevo", async () => {
+test("los recursos enlazados se sirven correctamente para estilos y navegación", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -383,5 +395,14 @@ test("la hoja de estilos enlazada se sirve correctamente con el layout nuevo", a
   const content = await css.text();
   for (const selector of [".stats-bar", ".social-links", ".feature-grid", ".editorial-grid"]) {
     assert.ok(content.includes(selector), selector);
+  }
+  const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)];
+  assert.ok(scripts.length, "Faltan los scripts necesarios para la navegación cliente.");
+  for (const [, script] of scripts) {
+    const scriptUrl = new URL(script.replaceAll("&amp;", "&"), base);
+    assert.equal(scriptUrl.origin, base.origin);
+    const response = await fetch(scriptUrl);
+    assert.equal(response.status, 200, scriptUrl.pathname);
+    assert.match(response.headers.get("content-type"), /javascript/);
   }
 });
