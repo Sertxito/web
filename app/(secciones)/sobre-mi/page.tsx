@@ -13,7 +13,7 @@ export default function AboutPage() {
   return (
     <main className="about-page" id="lectura" tabIndex={-1}>
       <header className="archive-heading">
-        <p className="article-eyebrow">Detrás del código, una persona</p>
+        <p className="article-eyebrow">La persona detrás del código</p>
         <h1>Sobre mí<span>.</span></h1>
       </header>
       <section className="about-story" aria-label="Historia personal">
@@ -40,7 +40,7 @@ export default function AboutPage() {
           <li key={certification.title}>
             <a className="certification-card panel" href={certification.href} target="_blank" rel="noopener noreferrer">
               <Image src={certification.image} alt="" width={100} height={100} unoptimized />
-              <div><p className="community-eyebrow">Microsoft Certified</p><h3>{certification.title}</h3><span className="feature-link">Sobre esta certificación</span></div>
+              <div><p className="community-eyebrow">{certification.issuer}</p><h3>{certification.title}</h3><span className="feature-link">Sobre esta certificación</span></div>
             </a>
           </li>
         ))}

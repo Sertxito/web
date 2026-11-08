@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents } from "../lib/content.ts";
+import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
 
 const contentSource = readFileSync(new URL("../lib/content.ts", import.meta.url), "utf8");
@@ -180,15 +180,15 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
 
 test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs oficiales y canales", () => {
   assert.deepEqual(upcomingEvents.map(({ date, href }) => [date, href]), [
-    ["2026-11-06", "https://luma.com/e7xm7045"],
-    ["2026-11-07", "https://microsoft365live.github.io/26/"],
     ["2026-11-09", "https://www.youtube.com/@TechRidersMedia"],
     ["2026-11-12", "https://www.youtube.com/@sertxito"],
     ["2026-11-15", "https://www.youtube.com/@sertxito"],
+    ["2026-12-11", "https://christmaspowerdataplatform.com/"],
   ]);
-  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["organizer", "speaker", "youtube", "youtube", "youtube"]);
-  assert.equal(upcomingEvents[0].title, "Keynote · Copilot Dev Students");
-  assert.equal(upcomingEvents[2].title, "Estreno Temporada\u00a03 · Tech Riders Talks");
+  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "youtube", "speaker"]);
+  assert.equal(upcomingEvents[0].title, "Estreno Temporada\u00a03 · Tech Riders Talks");
+  assert.equal(upcomingEvents[3].title, "Encontré el experimento perfecto. ¿Y ahora qué?");
+  assert.match(upcomingEvents[3].description, /Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   for (const event of upcomingEvents) {
     assert.match(event.date, /^\d{4}-\d{2}-\d{2}$/);
@@ -205,6 +205,16 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
   assert.match(page, /Últimas publicaciones/);
   assert.doesNotMatch(page, /Últimos artículos/);
   assert.match(chrome, /<div className="header-actions"><SocialLinks \/><\/div>/);
+});
+
+test("el próximo episodio de Tech Riders Talks muestra los datos de su estreno", () => {
+  const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
+  assert.ok(playlist);
+  assert.deepEqual(playlist.videos[0], {
+    id: "5J9JZKrNXyI",
+    title: "Nuevo episodio de Tech Riders Talks - Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
+    premiere: { date: "2026-11-09T09:00:00+01:00", label: "9 nov · 9:00" },
+  });
 });
 
 test("las redes recuperadas tienen destinos explícitos", () => {
@@ -247,7 +257,7 @@ test("las páginas permanecen en el servidor, sin recursos ni scripts externos",
     const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /next\/font\/google|<script\b|<iframe\b/);
     if (file !== "video-playlist.tsx") assert.doesNotMatch(source, /https?:\/\//);
-    else assert.match(source, /src=\{`\/images\/videos\//);
+    else assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
     if (!["content-carousel.tsx", "sticky-header.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);
@@ -259,9 +269,10 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(profile.contactUrl, channels.find(({ name }) => name === "LinkedIn").url);
   assert.match(profile.role, /Avanade/);
   assert.equal(profile.biography.length, 11);
-  assert.equal(projects.length, 10);
+  assert.equal(projects.length, 11);
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
   assert.ok(projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
+  assert.ok(projects.some(({ title, href }) => title === "Microsoft Live: búsqueda de tutoriales" && href.endsWith("/microsoft-live")));
   assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
   assert.equal(talks.length, 10);
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);

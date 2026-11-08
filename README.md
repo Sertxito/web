@@ -191,6 +191,10 @@ npm run build
 npm start
 ```
 
+El build prepara el paquete standalone, incluyendo `public/`, `.next/static/`
+y `content/`. `npm start` arranca el `server.js` de ese paquete; no uses
+`next start` directamente con esta configuración.
+
 ### Variables de entorno
 
 La aplicación no lee variables propias de negocio ni requiere secretos locales.
@@ -286,12 +290,11 @@ recursos del repositorio y se despliega una nueva versión.
 `.github/workflows/ci.yml` corre en PRs hacia `main`, llamadas reutilizables y
 ejecución manual. Usa Ubuntu y Node 24, y realiza:
 
-1. `npm ci`, lint, TypeScript, pruebas de contenido y build.
-2. Ensamblado de `.next/standalone` con `public/`, `.next/static/` y `content/`.
-   Next standalone no copia automáticamente `public/` ni `.next/static/`; el
-   workflow los incorpora explícitamente.
-3. Inicio de `server.js` y `npm run test:http` contra el paquete ya montado.
-4. Creación de `app.zip` y publicación del artefacto `webapp` durante siete días.
+1. `npm ci`, lint, TypeScript, pruebas de contenido y build. El build ensambla
+   `.next/standalone` con `public/`, `.next/static/` y `content/`, necesarios
+   para servir imágenes, estilos, JavaScript y artículos.
+2. Inicio de `server.js` y `npm run test:http` contra el paquete ya montado.
+3. Creación de `app.zip` y publicación del artefacto `webapp` durante siete días.
 
 `.github/workflows/deploy.yml` se ejecuta en pushes a `main` salvo cambios
 exclusivos de infraestructura o Markdown; también permite ejecución manual.
