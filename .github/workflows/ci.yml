@@ -32,14 +32,6 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      # Next.js standalone output does not include static assets or public/; copy them in.
-      - name: Assemble standalone package
-        run: |
-          cp -r public .next/standalone/public
-          mkdir -p .next/standalone/.next
-          cp -r .next/static .next/standalone/.next/static
-          cp -r content .next/standalone/content
-
       - name: Smoke test packaged app
         working-directory: .next/standalone
         env:

@@ -38,7 +38,7 @@ export default function Home() {
             <div className="hero-biography" id="sobre-mi">
                 {profile.introduction.map((sentence) => <p key={sentence}>{sentence}</p>)}
             </div>
-            <div className="hero-actions"><Link className="button-primary" href="/sobre-mi">Detrás del código, yo</Link></div>
+            <div className="hero-actions"><Link className="button-primary" href="/sobre-mi">Conoce a la persona detrás del código</Link></div>
           </div>
           <div className="hero-portrait-area">
             <Image src={portrait} alt="Sergio Hierro, Sertxito, con una camiseta de Tech Riders." fill sizes="(max-width: 760px) 100vw, 65vw" priority />
