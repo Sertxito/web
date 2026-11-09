@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms } from "../lib/content.ts";
+import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms, youtubeVideoUrl } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -33,6 +33,7 @@ test("la página de producción entrega el contenido y las anclas en el HTML del
     ...projects.map(({ href }) => href), ...talks.map(({ href }) => href),
     ...community.links.map(({ href }) => href),
     ...upcomingEvents.map(({ href }) => href),
+    youtubeVideoUrl("5J9JZKrNXyI", "PLBLphAcWtA7A").replaceAll("&", "&amp;"),
   ]);
   for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
     if (href.startsWith("#")) {
@@ -71,6 +72,10 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
     assert.equal([...html.matchAll(new RegExp(`id="${id}"`, "g"))].length, 1, id);
   }
   assert.ok(html.includes("Últimas publicaciones"));
+  assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
+  assert.ok(html.includes("Pódcast · Tech Riders Talks"));
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
+  assert.ok(html.includes('dateTime="2026-11-09"'));
   assert.doesNotMatch(html, /class="speaker-events panel"/);
   assert.doesNotMatch(html, /href="#inicio">Inicio<\/a>/);
   assert.ok(html.includes("Próximos eventos"));
@@ -86,7 +91,8 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
   for (const event of upcomingEvents) {
     assert.ok(html.includes(event.title));
     assert.ok(html.includes(event.description));
-    assert.ok(html.includes(`dateTime="${event.date}"`));
+    if (event.date) assert.ok(html.includes(`dateTime="${event.date}"`));
+    else assert.ok(html.includes(`<span class="event-date event-date-upcoming"><strong>${event.dateLabel}</strong></span>`));
     assert.ok(html.includes(`href="${event.href}"`));
     assert.ok(html.includes(`data-theme="${event.theme}"`));
   }
@@ -190,11 +196,15 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   }
   const sessionsPlaylist = videoPlaylists.find((playlist) => playlist.title === "Sesiones");
   assert.ok(sessionsPlaylist);
-  for (const video of sessionsPlaylist.videos) {
+  for (const video of sessionsPlaylist.videos.slice(0, 5)) {
     const href = `https://www.youtube.com/watch?v=${video.id}&amp;list=${sessionsPlaylist.id}`;
     assert.ok(pages.sesiones.includes(`href="${href}"`));
     assert.ok(!pages.contenido.includes(video.id));
   }
+  assert.equal(
+    [...pages.sesiones.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${sessionsPlaylist.id}"`, "g"))].length,
+    Math.min(sessionsPlaylist.videos.length, 5),
+  );
   assert.match(pages.sesiones, /aria-roledescription="carrusel"/);
   assert.match(pages.contenido, /href="\/articulos"/);
   assert.match(pages.contenido, /Artículos para profundizar en arquitectura, IA y desarrollo/);
@@ -203,25 +213,26 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages.contenido, /alt="SertxitoLab: laboratorio de tecnología, código y experimentación"/);
   assert.match(pages.contenido, /alt="iaiaYo: conversaciones, experiencias e ideas sin filtros"/);
   assert.match(pages.contenido, /alt="Tech Riders Talks"/);
+  assert.doesNotMatch(pages.contenido, /Estreno · /);
   assert.equal([...pages.contenido.matchAll(/class="content-collection content-showcase/g)].length, 3);
   assert.equal([...pages.contenido.matchAll(/class="content-collection content-showcase content-showcase-reverse"/g)].length, 1);
   assert.equal(videoPlaylists.length, 4);
   for (const playlist of videoPlaylists.filter(({ title }) => title !== "Sesiones")) {
     assert.ok(pages.contenido.includes(playlist.title));
     assert.ok(pages.contenido.includes(`href="https://www.youtube.com/playlist?list=${playlist.id}"`));
-    for (const video of playlist.videos) {
+    for (const video of playlist.videos.slice(0, 5)) {
       assert.ok(pages.contenido.includes(video.title.replaceAll("&", "&amp;")) || pages.contenido.includes(video.title));
-      if (video.premiere) {
-        assert.ok(pages.contenido.includes("Estreno · "));
-        assert.ok(pages.contenido.includes(`dateTime="${video.premiere.date}"`));
-        continue;
-      }
       const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
       assert.equal(thumbnail.status, 200);
       assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
     }
+    assert.equal(
+      [...pages.contenido.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${playlist.id}"`, "g"))].length,
+      Math.min(playlist.videos.length, 5),
+    );
+    for (const video of playlist.videos.slice(5)) assert.ok(!pages.contenido.includes(video.id));
   }
-  assert.ok(pages.contenido.includes("Nuevo episodio de Tech Riders Talks"));
+  assert.ok(pages.contenido.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
   assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
@@ -292,12 +303,15 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(html, /gmail\.com|API_KEY|Bearer |1\.950 seguidores|certificación vigente/i);
 });
 
-test("las cinco publicaciones muestran títulos, fechas y portadas locales accesibles", async () => {
+test("las últimas publicaciones incluyen artículos y el episodio estrenado", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.equal([...html.matchAll(/class="publication-row"/g)].length, Math.min(publications.length, 5));
-  for (const publication of publications.slice(0, 5)) {
+  assert.equal([...html.matchAll(/class="publication-row"/g)].length, 5);
+  assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
+  assert.ok(html.includes('dateTime="2026-11-09"'));
+  for (const publication of publications.slice(0, 4)) {
     assert.ok(html.includes(publication.title), publication.title);
     assert.ok(html.includes(`href="/articulos/${publication.slug}"`), publication.slug);
     assert.ok(html.includes(`dateTime="${publication.date}"`), publication.date);
