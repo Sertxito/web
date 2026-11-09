@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const publication = publications.find((entry) => entry.slug === slug);
   if (!publication) notFound();
-  const description = `${publication.title}. Un artículo de Sergio Hierro sobre ${publication.category}.`;
+  const description = publication.description ?? `${publication.title}. Un artículo de Sergio Hierro sobre ${publication.category}.`;
   return {
     title: `${publication.title} · Sertxito`,
     description,

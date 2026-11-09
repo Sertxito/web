@@ -295,6 +295,7 @@ export const volunteeringPrograms = [
 export type Publication = {
   slug: string;
   title: string;
+  description?: string;
   category: string;
   date: string;
   sourceUrl?: string;
@@ -314,6 +315,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 );
 
 export const publications: readonly Publication[] = [
+  {
+    slug: "architect-forensics-expert",
+    title: "Antes de modernizar, toca entender",
+    description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
+    category: "GitHub Copilot · Arquitectura · Sistemas heredados",
+    date: "2026-11-10",
+    image: "/images/publications/boost-architect-forensics-expert.png",
+  },
   {
     slug: "mi-web-mis-reglas",
     title: "Del «estaría guapo hacer esto» al «vamos a probarlo»",
