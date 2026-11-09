@@ -167,10 +167,7 @@ export const talks = [
 type PlaylistVideo = {
   id: string;
   title: string;
-  premiere?: {
-    date: string;
-    label: string;
-  };
+  publishedAt?: string;
 };
 
 type VideoPlaylist = {
@@ -191,7 +188,7 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
     { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
   ] },
   { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
-    { id: "5J9JZKrNXyI", title: "Nuevo episodio de Tech Riders Talks - Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", premiere: { date: "2026-11-09T09:00:00+01:00", label: "9 nov · 9:00" } },
+    { id: "5J9JZKrNXyI", title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", publishedAt: "2026-11-09" },
     { id: "loNECO-PUuw", title: "De alumnos a Tech Riders: un año de aprendizaje, comunidad y mucho cachondeo | Salero de Ming" },
     { id: "Oa9f7FS0o5U", title: "Del máster al proyecto real: primeros pasos como desarrolladoras | Mónica Delgado y Marta Fraile" },
     { id: "LY5Ye8bvYJs", title: "Cuando una web no habla: accesibilidad en primera persona | Karina Ramírez y Ramón Corominas" },
@@ -199,6 +196,10 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
     { id: "obJvg2uHrR0", title: "UX, accesibilidad y diseño de producto: crea experiencias que todos entiendan | Jorge Barriobero" },
   ] },
 ];
+
+export function youtubeVideoUrl(videoId: string, playlistId: string) {
+  return new URL(`/watch?v=${videoId}&list=${playlistId}`, "https://www.youtube.com").toString();
+}
 
 export const community = {
   role: "Staff Lead",
@@ -300,13 +301,17 @@ export type Publication = {
   image: string;
 };
 
-export type UpcomingEvent = {
+type UpcomingEventDetails = {
   title: string;
   description: string;
-  date: string;
   href: string;
   theme: "organizer" | "speaker" | "youtube";
 };
+
+export type UpcomingEvent = UpcomingEventDetails & (
+  | { date: string; dateLabel?: never }
+  | { date?: never; dateLabel: string }
+);
 
 export const publications: readonly Publication[] = [
   {
@@ -359,23 +364,16 @@ export const publications: readonly Publication[] = [
 ];
 export const upcomingEvents: readonly UpcomingEvent[] = [
   {
-    title: "Estreno Temporada\u00a03 · Tech Riders Talks",
-    description: "Arranca una nueva temporada de conversaciones en Tech Riders.",
-    date: "2026-11-09",
-    href: "https://www.youtube.com/@TechRidersMedia",
-    theme: "youtube",
-  },
-  {
     title: "Estreno · SertxitoLab",
     description: "Código, demos y experimentos para aprender haciendo.",
-    date: "2026-11-12",
+    dateLabel: "Próximamente",
     href: "https://www.youtube.com/@sertxito",
     theme: "youtube",
   },
   {
     title: "Estreno · iaiaYo",
     description: "IA, tecnología, comunidad y reflexiones sin filtros.",
-    date: "2026-11-15",
+    dateLabel: "Próximamente",
     href: "https://www.youtube.com/@sertxito",
     theme: "youtube",
   },

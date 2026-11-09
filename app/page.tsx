@@ -10,7 +10,36 @@ import {
   profile,
   publications,
   upcomingEvents,
+  videoPlaylists,
+  youtubeVideoUrl,
 } from "@/lib/content";
+
+const podcastPublications = videoPlaylists.flatMap((playlist) => {
+  if (playlist.title !== "Tech Riders Talks") return [];
+  return playlist.videos.flatMap((video) => {
+    if (!video.publishedAt) return [];
+    return [{
+      title: video.title,
+      category: "Pódcast · Tech Riders Talks",
+      date: video.publishedAt,
+      image: `/images/videos/${video.id}.jpg`,
+      href: youtubeVideoUrl(video.id, playlist.id),
+      external: true,
+    }];
+  });
+});
+
+const latestPublications = [
+  ...publications.map(({ slug, title, category, date, image }) => ({
+    title,
+    category,
+    date,
+    image,
+    href: `/articulos/${slug}`,
+    external: false,
+  })),
+  ...podcastPublications,
+].toSorted((left, right) => right.date.localeCompare(left.date)).slice(0, 5);
 
 const interests: readonly { name: string; icon: IconName }[] = [
   { name: "Cloud & Azure", icon: "cloud" },
@@ -82,11 +111,11 @@ export default function Home() {
             <Image src={quoteImage} alt="Sertxito: La tecnología es más potente cuando mejora la vida de las personas." sizes="(max-width: 760px) 100vw, 33vw" />
           </figure>
           <section className="updates-card panel" id="publicaciones" aria-labelledby="publications-title">
-            <div className="panel-heading"><h2 id="publications-title">Últimas publicaciones</h2>{!publications.length && <span className="panel-status">Sin publicaciones todavía</span>}</div>
-            {publications.length ? (
-              <ul className="publication-list">{publications.slice(0, 5).map((publication) => (
-                <li key={publication.slug}>
-                  <Link className="publication-row" href={`/articulos/${publication.slug}`}>
+            <div className="panel-heading"><h2 id="publications-title">Últimas publicaciones</h2>{!latestPublications.length && <span className="panel-status">Sin publicaciones todavía</span>}</div>
+            {latestPublications.length ? (
+              <ul className="publication-list">{latestPublications.map((publication) => (
+                <li key={publication.href}>
+                  <Link className="publication-row" href={publication.href} target={publication.external ? "_blank" : undefined} rel={publication.external ? "noopener noreferrer" : undefined}>
                     <span className="publication-thumbnail"><Image src={publication.image} alt="" fill sizes="64px" /></span>
                     <div className="publication-copy"><h3>{publication.title}</h3><p>{publication.category}</p></div>
                     <time dateTime={publication.date}>{new Date(publication.date).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
@@ -100,7 +129,7 @@ export default function Home() {
           <section className="updates-card panel" id="eventos" aria-labelledby="events-title">
             <div className="panel-heading"><h2 id="events-title">Próximos eventos</h2><a href={profile.contactUrl} target="_blank" rel="noopener noreferrer">Proponer un encuentro</a></div>
             {upcomingEvents.length ? (
-              <ul className="event-list">{upcomingEvents.map((event) => <li key={`${event.date}-${event.title}`} data-theme={event.theme}><time className="event-date" dateTime={event.date}><span>{new Date(event.date).toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" })}</span><strong>{new Date(event.date).getUTCDate()}</strong></time><div><h3><a href={event.href} target="_blank" rel="noopener noreferrer">{event.title}<span className="sr-only"> (nueva pestaña)</span></a></h3><p>{event.description}</p></div></li>)}</ul>
+              <ul className="event-list">{upcomingEvents.map((event) => <li key={`${event.date ?? event.dateLabel}-${event.title}`} data-theme={event.theme}>{event.date ? <time className="event-date" dateTime={event.date}><span>{new Date(event.date).toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" })}</span><strong>{new Date(event.date).getUTCDate()}</strong></time> : <span className="event-date event-date-upcoming"><strong>{event.dateLabel}</strong></span>}<div><h3><a href={event.href} target="_blank" rel="noopener noreferrer">{event.title}<span className="sr-only"> (nueva pestaña)</span></a></h3><p>{event.description}</p></div></li>)}</ul>
             ) : (
               <div className="empty-state"><span className="empty-icon"><Icon name="calendar" /></span><h3>Sin fechas anunciadas.</h3><p>Sesiones, encuentros y colaboraciones. Aquí aparecerán las próximas citas confirmadas.</p><a className="feature-link" href={profile.contactUrl} target="_blank" rel="noopener noreferrer">Hablemos</a></div>
             )}

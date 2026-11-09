@@ -128,7 +128,9 @@ test("la portada conserva los cinco indicadores y las cifras de la referencia de
 
 test("la portada muestra las cinco publicaciones recientes sin contador y alinea las secciones", () => {
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(page, /publications\.slice\(0, 5\)/);
+  assert.match(page, /latestPublications\.map/);
+  assert.match(page, /Pódcast · Tech Riders Talks/);
+  assert.match(page, /publications\.map/);
   assert.doesNotMatch(page, /publications\.length.*\$\{publications\.length\} publicaciones/);
   assert.match(page, /Sin publicaciones todavía/);
   assert.match(page, /className="updates-card panel" id="eventos"/);
@@ -156,7 +158,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     assert.ok(cover.readUInt32BE(20) > 0);
   }
   assert.match(page, /<Image src=\{publication\.image\} alt="" fill sizes="64px"/);
-  assert.match(page, /<Link className="publication-row" href=\{`\/articulos\/\$\{publication\.slug\}`\}/);
+  assert.match(page, /<Link className="publication-row" href=\{publication\.href\}/);
   assert.doesNotMatch(page, /abrir en LinkedIn/);
 });
 
@@ -179,25 +181,27 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
 });
 
 test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs oficiales y canales", () => {
-  assert.deepEqual(upcomingEvents.map(({ date, href }) => [date, href]), [
-    ["2026-11-09", "https://www.youtube.com/@TechRidersMedia"],
-    ["2026-11-12", "https://www.youtube.com/@sertxito"],
-    ["2026-11-15", "https://www.youtube.com/@sertxito"],
+  assert.deepEqual(upcomingEvents.map(({ date, dateLabel, href }) => [date ?? dateLabel, href]), [
+    ["Próximamente", "https://www.youtube.com/@sertxito"],
+    ["Próximamente", "https://www.youtube.com/@sertxito"],
     ["2026-12-11", "https://christmaspowerdataplatform.com/"],
   ]);
-  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "youtube", "speaker"]);
-  assert.equal(upcomingEvents[0].title, "Estreno Temporada\u00a03 · Tech Riders Talks");
-  assert.equal(upcomingEvents[3].title, "Encontré el experimento perfecto. ¿Y ahora qué?");
-  assert.match(upcomingEvents[3].description, /Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026/);
+  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "speaker"]);
+  assert.equal(upcomingEvents[2].title, "Encontré el experimento perfecto. ¿Y ahora qué?");
+  assert.match(upcomingEvents[2].description, /Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   for (const event of upcomingEvents) {
-    assert.match(event.date, /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(Number.isFinite(Date.parse(event.date)));
+    if (event.date) {
+      assert.match(event.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(Number.isFinite(Date.parse(event.date)));
+    } else {
+      assert.equal(event.dateLabel, "Próximamente");
+    }
     assert.equal(new URL(event.href).protocol, "https:");
     assert.ok(css.includes(`li[data-theme="${event.theme}"]`));
   }
   assert.doesNotMatch(page, /Ver en mi Sessionize/);
-  assert.match(page, /publications\.slice\(0, 5\)\.map/);
+  assert.match(page, /latestPublications\.map/);
   assert.match(page, /upcomingEvents\.map/);
   assert.match(page, /Sin publicaciones todavía/);
   assert.match(page, /Sin fechas anunciadas/);
@@ -207,13 +211,13 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
   assert.match(chrome, /<div className="header-actions"><SocialLinks \/><\/div>/);
 });
 
-test("el próximo episodio de Tech Riders Talks muestra los datos de su estreno", () => {
+test("el episodio estrenado de Tech Riders Talks usa la presentación habitual", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);
   assert.deepEqual(playlist.videos[0], {
     id: "5J9JZKrNXyI",
-    title: "Nuevo episodio de Tech Riders Talks - Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
-    premiere: { date: "2026-11-09T09:00:00+01:00", label: "9 nov · 9:00" },
+    title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
+    publishedAt: "2026-11-09",
   });
 });
 
