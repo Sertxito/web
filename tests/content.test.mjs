@@ -145,6 +145,14 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
   assert.ok(publications.length >= 5);
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
   assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
+  assert.deepEqual(publications[0], {
+    slug: "architect-forensics-expert",
+    title: "Antes de modernizar, toca entender",
+    description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
+    category: "GitHub Copilot · Arquitectura · Sistemas heredados",
+    date: "2026-11-10",
+    image: "/images/publications/boost-architect-forensics-expert.png",
+  });
   for (const publication of publications) {
     assert.match(publication.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     if (publication.sourceUrl) {
@@ -176,6 +184,16 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
+  const forensicsArticle = await readPublication(publications[0]);
+  assert.match(forensicsArticle, /npx boost-architect-forensics-expert/);
+  assert.match(forensicsArticle, /github\.com\/Sertxito\/boost_architect-forensics-expert/);
+  assert.match(forensicsArticle, /npmjs\.com\/package\/boost-architect-forensics-expert/);
+  assert.doesNotMatch(forensicsArticle, /boost-architect-forensics-expert\.png/);
+  assert.match(forensicsArticle, /architect-forensics-expert-flow\.png/);
+  assert.match(forensicsArticle, /architect-forensics-expert-finding\.png/);
+  assert.match(forensicsArticle, /architect-forensics-expert-evolution-paths\.png/);
+  const articleCss = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(articleCss, /\.article-body img \{[^}]*width: 94%; max-width: 1200px/);
   await assert.rejects(readPublication({ ...publications[0], slug: "../secreto" }), /Slug de publicación no válido/);
   await assert.rejects(readPublication({ ...publications[0], slug: "no-existe" }), { code: "ENOENT" });
 });
@@ -273,11 +291,18 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(profile.contactUrl, channels.find(({ name }) => name === "LinkedIn").url);
   assert.match(profile.role, /Avanade/);
   assert.equal(profile.biography.length, 11);
-  assert.equal(projects.length, 11);
+  assert.equal(projects.length, 12);
+  const forensics = projects.find(({ href }) => href === "https://github.com/Sertxito/boost_architect-forensics-expert");
+  assert.ok(forensics);
+  assert.equal(forensics.title, "Architect Forensics Expert");
+  assert.equal(forensics.category, "Boost");
+  assert.match(forensics.description, /npx boost-architect-forensics-expert/);
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
   assert.ok(projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
   assert.ok(projects.some(({ title, href }) => title === "Microsoft Live: búsqueda de tutoriales" && href.endsWith("/microsoft-live")));
   assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
+  assert.equal(projects.filter(({ category }) => category === "Demo").length, 2);
+  assert.ok(projects.every(({ category }) => !category.startsWith("Demo ")));
   assert.equal(talks.length, 10);
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
   assert.match(sections.sesiones, /session-grid/);

@@ -191,7 +191,7 @@ a.certification-card:hover { border-color: var(--violet); }
 .article-body ul { list-style: disc; }
 .article-body li { padding-left: 5px; margin-block: 10px; }
 .article-body blockquote { padding: 12px 24px; border-left: 3px solid var(--violet); background: #a879ff0b; margin-block: 28px; }
-.article-body img { display: block; max-width: 100%; width: 100%; height: auto; border-radius: 8px; margin-block: 32px; }
+.article-body img { display: block; width: 94%; max-width: 1200px; height: auto; border-radius: 8px; margin: 32px auto; }
 .article-body pre { max-width: 100%; overflow-x: auto; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: #0b1320; font-size: 13px; line-height: 1.7; }
 .article-body code { font-size: .85em; color: #c2caff; }
 .article-end { margin: 0 auto 60px; padding-top: 28px; border-top: 1px solid var(--line); }

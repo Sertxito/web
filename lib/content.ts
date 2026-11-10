@@ -90,6 +90,12 @@ export const projects = [
     href: "https://github.com/Sertxito/mcp-efficiency-engine",
   },
   {
+    title: "Architect Forensics Expert",
+    category: "Boost",
+    description: "Agentes y skills para reconstruir la arquitectura de sistemas heredados, conectar evidencias y priorizar decisiones de evolución con contexto. Se instala solo con npx boost-architect-forensics-expert.",
+    href: "https://github.com/Sertxito/boost_architect-forensics-expert",
+  },
+  {
     title: "boost-backend",
     category: "Boost",
     description: "Agentes, skills e instrucciones de Copilot para backend: arquitectura, APIs, seguridad, rendimiento, refactorización y pruebas. Se instala solo con npx boost-backend, sin pisar lo que ya tengas.",
@@ -139,13 +145,13 @@ export const projects = [
   },
   {
     title: "Tu API ya no la van a consumir personas",
-    category: "Demo de sesión",
+    category: "Demo",
     description: "Demos de Netcoreconf 2026 que comparan una API REST y herramientas MCP con Copilot; ambas comparten casos de uso y SQLite, con observabilidad en Aspire.",
     href: "https://github.com/Sertxito/netcoreconf2026",
   },
   {
     title: "Microsoft Live: búsqueda de tutoriales",
-    category: "Demo técnica",
+    category: "Demo",
     description: "Tres demos de búsqueda con .NET y Azure AI Search: API REST, herramienta MCP para Postman y una integración con Copilot Studio, cuyo uso depende de las políticas DLP del entorno.",
     href: "https://github.com/Sertxito/microsoft-live",
   },
@@ -295,6 +301,7 @@ export const volunteeringPrograms = [
 export type Publication = {
   slug: string;
   title: string;
+  description?: string;
   category: string;
   date: string;
   sourceUrl?: string;
@@ -314,6 +321,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 );
 
 export const publications: readonly Publication[] = [
+  {
+    slug: "architect-forensics-expert",
+    title: "Antes de modernizar, toca entender",
+    description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
+    category: "GitHub Copilot · Arquitectura · Sistemas heredados",
+    date: "2026-11-10",
+    image: "/images/publications/boost-architect-forensics-expert.png",
+  },
   {
     slug: "mi-web-mis-reglas",
     title: "Del «estaría guapo hacer esto» al «vamos a probarlo»",
