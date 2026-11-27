@@ -33,7 +33,9 @@ test("la página de producción entrega el contenido y las anclas en el HTML del
     ...projects.map(({ href }) => href), ...talks.map(({ href }) => href),
     ...community.links.map(({ href }) => href),
     ...upcomingEvents.map(({ href }) => href),
-    youtubeVideoUrl("5J9JZKrNXyI", "PLBLphAcWtA7A").replaceAll("&", "&amp;"),
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+      videos.filter(({ publishedAt }) => publishedAt).map((video) => youtubeVideoUrl(video.id, id).replaceAll("&", "&amp;")),
+    ),
   ]);
   for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
     if (href.startsWith("#")) {
@@ -327,22 +329,32 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(html, /gmail\.com|API_KEY|Bearer |1\.950 seguidores|certificación vigente/i);
 });
 
-test("las últimas publicaciones incluyen artículos y el episodio estrenado", async () => {
+test("las últimas publicaciones incluyen artículos y episodios ordenados por fecha", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.equal([...html.matchAll(/class="publication-row"/g)].length, 5);
-  assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
-  assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
-  assert.ok(html.includes('dateTime="2026-11-09"'));
-  for (const publication of publications.slice(0, 4)) {
-    assert.ok(html.includes(publication.title), publication.title);
-    assert.ok(html.includes(`href="/articulos/${publication.slug}"`), publication.slug);
-    assert.ok(html.includes(`dateTime="${publication.date}"`), publication.date);
-    assert.ok(html.includes(encodeURIComponent(publication.image)), publication.image);
+  const expected = [
+    ...publications.map(({ slug, title, date, image }) => ({ title, date, image, href: `/articulos/${slug}` })),
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+      videos.filter(({ publishedAt }) => publishedAt).map((video) => ({
+        title: video.title,
+        date: video.publishedAt,
+        image: `/images/videos/${video.id}.jpg`,
+        href: youtubeVideoUrl(video.id, id),
+      })),
+    ),
+  ].toSorted((left, right) => right.date.localeCompare(left.date)).slice(0, 5);
+  const rows = [...html.matchAll(/<a class="publication-row"[^>]*>[\s\S]*?<\/a>/g)].map(([row]) => row);
+  assert.equal(rows.length, 5);
+  for (const [index, publication] of expected.entries()) {
+    const row = rows[index];
+    assert.ok(plainText(row).includes(publication.title), publication.title);
+    assert.ok(row.includes(`href="${publication.href.replaceAll("&", "&amp;")}"`), publication.href);
+    assert.ok(row.includes(`dateTime="${publication.date}"`), publication.date);
+    assert.ok(row.includes(encodeURIComponent(publication.image)), publication.image);
     const cover = await fetch(new URL(publication.image, base));
     assert.equal(cover.status, 200);
-    assert.match(cover.headers.get("content-type"), /image\/png/);
+    assert.match(cover.headers.get("content-type"), /^image\/(?:png|jpeg)$/);
   }
 });
 
