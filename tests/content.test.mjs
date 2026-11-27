@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists } from "../lib/content.ts";
+import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, speakerCommunities, talks, upcomingEvents, videoPlaylists } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
 
 const contentSource = readFileSync(new URL("../lib/content.ts", import.meta.url), "utf8");
@@ -86,6 +86,10 @@ test("la navegación apunta a la composición nueva, sin secciones antiguas dupl
   assert.doesNotMatch(sections.contenido, /Los cinco últimos|Mi canal personal/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.content-showcase \.carousel-track > li \{ flex-basis: calc\(\(100% - 36px\) \/ 3\); \}/);
+  assert.match(css, /\.content-collection:not\(\.content-showcase\) \.content-carousel \{ max-width: none; \}/);
+  assert.match(css, /\.content-collection:not\(\.content-showcase\) \.carousel-track > li \{ flex-basis: calc\(\(100% - 54px\) \/ 4\); \}/);
+  assert.match(css, /@media \(max-width: 1000px\) \{\s+\.carousel-track > li \{ flex-basis: calc\(\(100% - 18px\) \/ 2\); \}\s+\.content-collection:not\(\.content-showcase\) \.carousel-track > li \{ flex-basis: calc\(\(100% - 18px\) \/ 2\); \}/);
+  assert.match(css, /@media \(max-width: 760px\) \{\s+\.carousel-track > li \{ flex-basis: 85%; \}\s+\.content-collection:not\(\.content-showcase\) \.carousel-track > li \{ flex-basis: 85%; \}/);
   assert.doesNotMatch(page.match(/<section className="feature-grid"[\s\S]*?<\/section>/)?.[0] ?? "", /<details|<summary/);
 });
 
@@ -229,14 +233,26 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
   assert.match(chrome, /<div className="header-actions"><SocialLinks \/><\/div>/);
 });
 
-test("el episodio estrenado de Tech Riders Talks usa la presentación habitual", () => {
+test("los episodios recientes de Tech Riders Talks están ordenados por fecha", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);
-  assert.deepEqual(playlist.videos[0], {
-    id: "5J9JZKrNXyI",
-    title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
-    publishedAt: "2026-11-09",
-  });
+  assert.deepEqual(playlist.videos.slice(0, 3), [
+    {
+      id: "4Qj4CZ4HvYo",
+      title: "De Filología a Ciberseguridad: nunca es tarde para cambiar | Lidia Fernández",
+      publishedAt: "2026-11-23",
+    },
+    {
+      id: "2xpWeJyX-f4",
+      title: "Ciberseguridad en la era de la IA: ¿estamos preparados? 🔐🤖 | Arturo Martos",
+      publishedAt: "2026-11-16",
+    },
+    {
+      id: "5J9JZKrNXyI",
+      title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
+      publishedAt: "2026-11-09",
+    },
+  ]);
 });
 
 test("las redes recuperadas tienen destinos explícitos", () => {
@@ -305,6 +321,8 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.ok(projects.every(({ category }) => !category.startsWith("Demo ")));
   assert.equal(talks.length, 10);
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
+  assert.equal(speakerCommunities.find(({ title }) => title === "SQL Server en Español")?.href, "https://www.youtube.com/@SQLServerEspanol");
+  assert.equal(speakerCommunities.find(({ title }) => title === "Christmas Power Data Platform")?.href, "https://christmaspowerdataplatform.com/");
   assert.match(sections.sesiones, /session-grid/);
   assert.match(sections.proyectos, /project-grid/);
   assert.doesNotMatch(page, /Todos los artículos/);
@@ -318,6 +336,17 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   for (const talk of talks) assert.ok(talk.href.startsWith("https://sessionize.com/s/sertxito/"));
   assert.equal(community.role, "Staff Lead");
   assert.equal(community.initiatives.length, 3);
+  assert.deepEqual(community.support.map(({ title, href, logo, initiative, collaboration }) => [title, href, logo, initiative, collaboration]), [
+    ["Banco de Alimentos de Madrid", "https://bamadrid.org/", "/images/banco-alimentos-madrid.png", "A través de Academyverso", "Colaboración"],
+    ["Fundación Amigos de Monkole", "https://fundacionamigosdemonkole.org/", "/images/fundacion-amigos-monkole.png", "A través del Trofeo FP Tajamar-Monkole · Campeonato solidario de fútbol", "Participación solidaria"],
+    ["Fundación Cienciaterapia", "https://cienciaterapia.org/", "/images/cienciaterapia.svg", "A través de Christmas Power Data Platform 2026", "Patrocinio personal"],
+  ]);
+  assert.match(community.support[0].description, /ayuda alimentaria/);
+  assert.match(community.support[1].description, /atención sanitaria/);
+  assert.match(community.support[2].description, /hospitales.*ingreso de niños y niñas.*respiro a sus familias/);
+  assert.equal(community.support[2].context, "El 100 % del patrocinio se destina a la Fundación.");
+  assert.equal(speakerCommunities.find(({ title }) => title === "Christmas Power Data Platform")?.logo, "/images/christmas-power-data-platform.jpg");
+  assert.equal(speakerCommunities.find(({ title }) => title === "SQL Server en Español")?.logo, "/images/sql-server-espanol.jpg");
   assert.equal(community.initiatives[0].contribution, "35 sesiones en el último año");
   assert.match(community.summary, /conecta/);
   assert.match(community.leadership, /formación, eventos y nuevos formatos/);
@@ -355,16 +384,19 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.match(sections.sesiones, /talks\.map/);
   assert.match(sections.comunidad, /Tech Riders/);
   assert.match(sections.comunidad, /src="\/images\/techriders-logo\.png"/);
+  assert.match(sections.comunidad, /<h2 id="community-title"><a href=\{community\.links\[0\]\.href\} target="_blank" rel="noopener noreferrer"><Image className="community-logo"/);
   assert.doesNotMatch(sections.comunidad, /community\.(origin|activities|resources)|Origen y comunidad abierta|Formación y otras colaboraciones|Tech Riders en acción/);
   assert.doesNotMatch(sections.comunidad, /community\.(mission|philosophy)|community-manifesto/);
   assert.match(sections.comunidad, /community-page-heading/);
+  assert.match(sections.comunidad, /Causas con las que colaboro/);
+  assert.match(sections.comunidad, /community\.support\.map/);
   assert.match(sections.comunidad, /Donde me implico especialmente/);
   assert.match(sections.comunidad, /Copilot Dev Days/);
   assert.match(sections.comunidad, /Tech Riders League/);
   assert.match(sections.comunidad, /community-initiative-grid/);
   assert.match(sections.comunidad, /volunteering-programs/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.volunteering-programs \{[^}]*grid-template-columns:\s*minmax\(0,\s*\.4fr\)\s+minmax\(0,\s*\.6fr\);/);
+  assert.match(css, /\.volunteering-programs \{[^}]*grid-template-columns:\s*minmax\(0,\s*\.6fr\)\s+minmax\(0,\s*\.4fr\);/);
   assert.match(css, /\.volunteering-programs \{[^}]*grid-auto-rows:\s*1fr;/);
   assert.match(css.match(/\.volunteering-program \{[^}]+\}/)?.[0] ?? "", /height:\s*100%/);
   assert.doesNotMatch(sections.contenido, /Mi canal personal: @sertxito/);
