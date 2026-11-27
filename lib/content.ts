@@ -194,6 +194,8 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
     { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
   ] },
   { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
+    { id: "4Qj4CZ4HvYo", title: "De Filología a Ciberseguridad: nunca es tarde para cambiar | Lidia Fernández", publishedAt: "2026-11-23" },
+    { id: "2xpWeJyX-f4", title: "Ciberseguridad en la era de la IA: ¿estamos preparados? 🔐🤖 | Arturo Martos", publishedAt: "2026-11-16" },
     { id: "5J9JZKrNXyI", title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", publishedAt: "2026-11-09" },
     { id: "loNECO-PUuw", title: "De alumnos a Tech Riders: un año de aprendizaje, comunidad y mucho cachondeo | Salero de Ming" },
     { id: "Oa9f7FS0o5U", title: "Del máster al proyecto real: primeros pasos como desarrolladoras | Mónica Delgado y Marta Fraile" },
@@ -242,6 +244,33 @@ export const community = {
   ],
   activities: "En el programa Arquitectura Moderna trabajamos desde C4 y decisiones arquitectónicas hasta un producto mínimo viable y la comunicación de las decisiones técnicas. También colaboro en mentoría para FP y universidad y en el pódcast de Tech Riders.",
   volunteering: "Colaboro como voluntario con Junior Achievement España en ORIENTA-T y Emprende por el Clima: orientación académica y profesional, emprendimiento y sostenibilidad.",
+  support: [
+    {
+      title: "Banco de Alimentos de Madrid",
+      href: "https://bamadrid.org/",
+      logo: "/images/banco-alimentos-madrid.png",
+      initiative: "A través de Academyverso",
+      collaboration: "Colaboración",
+      description: "Distribuye ayuda alimentaria a personas en situación de pobreza o riesgo de exclusión social.",
+    },
+    {
+      title: "Fundación Amigos de Monkole",
+      href: "https://fundacionamigosdemonkole.org/",
+      logo: "/images/fundacion-amigos-monkole.png",
+      initiative: "A través del Trofeo FP Tajamar-Monkole · Campeonato solidario de fútbol",
+      collaboration: "Participación solidaria",
+      description: "Trabaja para acercar la atención sanitaria a mujeres y niños en situación de exclusión social.",
+    },
+    {
+      title: "Fundación Cienciaterapia",
+      href: "https://cienciaterapia.org/",
+      logo: "/images/cienciaterapia.svg",
+      initiative: "A través de Christmas Power Data Platform 2026",
+      collaboration: "Patrocinio personal",
+      description: "Realiza talleres de ciencia y experimentos en hospitales para hacer más llevadero el ingreso de niños y niñas y ofrecer un respiro a sus familias.",
+      context: "El 100 % del patrocinio se destina a la Fundación.",
+    },
+  ],
   resources: [
     { title: "Tutoriales de la comunidad", description: "Recursos técnicos gratuitos sobre Azure, .NET, C#, Docker, Kubernetes y seguridad, escritos por la comunidad y organizados por tecnologías.", label: "Explorar tutoriales", href: "https://www.techriders.es/#tutoriales" },
     { title: "Eventos con nombres propios", description: "Global Azure Madrid, GitHub Copilot Dev Days, APIAddicts: From API to Agent y EmpleaTech son algunos de los encuentros que recoge la web de Tech Riders.", label: "Ver eventos de Tech Riders", href: "https://www.techriders.es/#eventos" },
@@ -270,8 +299,9 @@ export const speakerCommunities: readonly {
 }[] = [
   { title: "Microsoft 365 Live", href: "https://microsoft365live.github.io/26/", logo: "/images/m365-live.png" },
   { title: "NetCoreConf", href: "https://www.netcoreconf.com/", logo: "/images/netcoreconf.png" },
+  { title: "Christmas Power Data Platform", href: "https://christmaspowerdataplatform.com/", logo: "/images/christmas-power-data-platform.jpg" },
   { title: "Guarandinga TECH · Tenerife Summer Sessions", href: "https://www.youtube.com/@GuarandingaTECH", logo: "/images/guarandinga.png" },
-  { title: "Charlemos de SQL Server", href: "https://linktr.ee/charlemossqlserver", logo: "/images/charlemos-sql-server.png" },
+  { title: "SQL Server en Español", href: "https://www.youtube.com/@SQLServerEspanol", logo: "/images/sql-server-espanol.jpg" },
   { title: "Global Azure", href: "https://globalazure.es/", logo: "/images/global-azure.png" },
   { title: "GitHub Copilot Dev Days · Madrid", href: "https://githubcopilotdevdaysmadrid.techriders.es/", logo: "/images/copilot-dev-days.png" },
   { title: "Global AI · AgentCamp Madrid", href: "https://globalai.es/", logo: "/images/global-ai.png" },
@@ -282,19 +312,19 @@ export const speakerCommunities: readonly {
 
 export const volunteeringPrograms = [
   {
-    title: "ORIENTA-T",
-    focus: "Orientación académica y profesional",
-    audience: "De 13 a 17 años · ESO y Bachillerato",
-    description: "Ayuda a jóvenes a reconocer sus intereses y decidir su futuro con talleres sobre habilidades personales y profesiones STEM, visibilizando el papel de la mujer.",
-    href: "https://fundacionjaes.org/programas-educativos/orientacion-laboral/orienta-t/",
-  },
-  {
     title: "Emprende por el Clima",
     focus: "Emprendimiento y sostenibilidad",
     audience: "De 12 a 15 años · Secundaria y FP Básica",
     description: "El alumnado identifica retos ambientales y crea ideas emprendedoras con impacto positivo, desarrollando creatividad, colaboración y compromiso sostenible.",
     note: "Evoluciona como InnoVERT por el Clima: economía circular, agricultura regenerativa, turismo sostenible y cooperativismo.",
     href: "https://fundacionjaes.org/programas-educativos/educacion-emprendedora/emprende-por-el-clima/",
+  },
+  {
+    title: "ORIENTA-T",
+    focus: "Orientación académica y profesional",
+    audience: "De 13 a 17 años · ESO y Bachillerato",
+    description: "Ayuda a jóvenes a reconocer sus intereses y decidir su futuro con talleres sobre habilidades personales y profesiones STEM, visibilizando el papel de la mujer.",
+    href: "https://fundacionjaes.org/programas-educativos/orientacion-laboral/orienta-t/",
   },
 ] as const;
 

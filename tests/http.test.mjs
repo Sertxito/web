@@ -33,7 +33,9 @@ test("la página de producción entrega el contenido y las anclas en el HTML del
     ...projects.map(({ href }) => href), ...talks.map(({ href }) => href),
     ...community.links.map(({ href }) => href),
     ...upcomingEvents.map(({ href }) => href),
-    youtubeVideoUrl("5J9JZKrNXyI", "PLBLphAcWtA7A").replaceAll("&", "&amp;"),
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+      videos.filter(({ publishedAt }) => publishedAt).map((video) => youtubeVideoUrl(video.id, id).replaceAll("&", "&amp;")),
+    ),
   ]);
   for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
     if (href.startsWith("#")) {
@@ -209,7 +211,10 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages.contenido, /href="\/articulos"/);
   assert.match(pages.contenido, /Artículos para profundizar en arquitectura, IA y desarrollo/);
   assert.doesNotMatch(pages.contenido, /Los cinco últimos|Mi canal personal/);
-  for (const publication of publications.slice(0, 5)) assert.ok(pages.contenido.includes(`href="/articulos/${publication.slug}"`));
+  const articleCollection = pages.contenido.match(/<section class="content-collection" aria-labelledby="content-articles-title">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(articleCollection);
+  assert.equal([...articleCollection.matchAll(/class="archive-card panel"/g)].length, 4);
+  for (const publication of publications.slice(0, 4)) assert.ok(pages.contenido.includes(`href="/articulos/${publication.slug}"`));
   assert.match(pages.contenido, /alt="SertxitoLab: laboratorio de tecnología, código y experimentación"/);
   assert.match(pages.contenido, /alt="iaiaYo: conversaciones, experiencias e ideas sin filtros"/);
   assert.match(pages.contenido, /alt="Tech Riders Talks"/);
@@ -236,15 +241,15 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
-  assert.equal(speakerCommunities.length, 10);
+  assert.equal(speakerCommunities.length, 11);
   for (const item of speakerCommunities) {
     assert.ok(pages.comunidad.includes(item.title));
     assert.ok(pages.comunidad.includes(`href="${item.href}"`));
     if (item.logo) {
-      assert.ok(pages.comunidad.includes(`src="${item.logo}"`));
+      assert.ok(pages.comunidad.includes(`url=${encodeURIComponent(item.logo)}`));
       const logo = await fetch(new URL(item.logo, base));
       assert.equal(logo.status, 200);
-      assert.match(logo.headers.get("content-type"), /image\/png/);
+      assert.match(logo.headers.get("content-type"), /^image\//);
     }
   }
   const collaborations = pages.comunidad.match(/<section class="speaker-events panel"[\s\S]*?<\/section>/)?.[0];
@@ -254,6 +259,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal([...collaborations.matchAll(/class="community-partner"/g)].length, speakerCommunities.length);
   assert.ok(pages.comunidad.includes(community.volunteering));
   assert.equal(volunteeringPrograms.length, 2);
+  const programSection = pages.comunidad.match(/<ul class="volunteering-programs">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(programSection);
+  assert.ok(programSection.indexOf("Emprende por el Clima") < programSection.indexOf("ORIENTA-T"));
   for (const program of volunteeringPrograms) {
     assert.ok(pages.comunidad.includes(program.title));
     assert.ok(pages.comunidad.includes(program.description));
@@ -264,10 +272,28 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal(jaLogo.status, 200);
   assert.match(pages.contenido, /href="https:\/\/www\.youtube\.com\/@sertxito"[^>]*>Visitar el canal/);
   assert.ok(pages.comunidad.includes(`href="${community.links[0].href}"`));
+  assert.match(pages.comunidad, /<h2 id="community-title"><a href="https:\/\/www\.techriders\.es\/" target="_blank" rel="noopener noreferrer"><img[^>]+alt="Tech Riders"/);
   assert.match(pages.comunidad, /class="button-outline"[^>]*>Conoce Junior Achievement<\/a>/);
   assert.match(pages.comunidad, /<h2 id="volunteering-title"><a class="volunteering-brand"/);
   assert.ok(pages.comunidad.includes(encodeURIComponent("/images/techriders-logo.png")));
   assert.match(pages.comunidad, /Donde me implico especialmente/);
+  const supportSection = pages.comunidad.match(/<section class="community-support"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(supportSection);
+  assert.match(supportSection, /<h2 id="community-support-title">Causas con las que colaboro<\/h2>/);
+  assert.ok(supportSection.includes("Hay muchas formas de ayudar. Estas son algunas de las iniciativas con las que intento aportar mi granito de arena, directamente o a través de comunidades y eventos con los que comparto valores."));
+  for (const cause of community.support) {
+    assert.ok(supportSection.includes(cause.title));
+    assert.ok(supportSection.includes(cause.initiative));
+    assert.ok(supportSection.includes(cause.collaboration));
+    const optimizedImageUrl = cause.logo.endsWith(".svg") ? cause.logo : `url=${encodeURIComponent(cause.logo)}`;
+    assert.ok(supportSection.includes(optimizedImageUrl));
+    assert.ok(supportSection.includes(`<a class="community-support-logo" href="${cause.href}" target="_blank" rel="noopener noreferrer" aria-label="${cause.title}"><img`));
+    assert.ok(supportSection.includes(cause.description));
+    const logo = await fetch(new URL(cause.logo, base));
+    assert.equal(logo.status, 200);
+  }
+  assert.match(supportSection, /100 % del patrocinio se destina a la Fundación/);
+  assert.doesNotMatch(supportSection, /class="community-partner|class="community-initiative|€|euros|donado por Sertxito/i);
   assert.match(pages.comunidad, /Copilot Dev Days/);
   assert.match(pages.comunidad, /Tech Riders League/);
   assert.match(pages.comunidad, /Convertir comunidad en oportunidades reales/);
@@ -303,22 +329,32 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(html, /gmail\.com|API_KEY|Bearer |1\.950 seguidores|certificación vigente/i);
 });
 
-test("las últimas publicaciones incluyen artículos y el episodio estrenado", async () => {
+test("las últimas publicaciones incluyen artículos y episodios ordenados por fecha", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.equal([...html.matchAll(/class="publication-row"/g)].length, 5);
-  assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
-  assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
-  assert.ok(html.includes('dateTime="2026-11-09"'));
-  for (const publication of publications.slice(0, 4)) {
-    assert.ok(html.includes(publication.title), publication.title);
-    assert.ok(html.includes(`href="/articulos/${publication.slug}"`), publication.slug);
-    assert.ok(html.includes(`dateTime="${publication.date}"`), publication.date);
-    assert.ok(html.includes(encodeURIComponent(publication.image)), publication.image);
+  const expected = [
+    ...publications.map(({ slug, title, date, image }) => ({ title, date, image, href: `/articulos/${slug}` })),
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+      videos.filter(({ publishedAt }) => publishedAt).map((video) => ({
+        title: video.title,
+        date: video.publishedAt,
+        image: `/images/videos/${video.id}.jpg`,
+        href: youtubeVideoUrl(video.id, id),
+      })),
+    ),
+  ].toSorted((left, right) => right.date.localeCompare(left.date)).slice(0, 5);
+  const rows = [...html.matchAll(/<a class="publication-row"[^>]*>[\s\S]*?<\/a>/g)].map(([row]) => row);
+  assert.equal(rows.length, 5);
+  for (const [index, publication] of expected.entries()) {
+    const row = rows[index];
+    assert.ok(plainText(row).includes(publication.title), publication.title);
+    assert.ok(row.includes(`href="${publication.href.replaceAll("&", "&amp;")}"`), publication.href);
+    assert.ok(row.includes(`dateTime="${publication.date}"`), publication.date);
+    assert.ok(row.includes(encodeURIComponent(publication.image)), publication.image);
     const cover = await fetch(new URL(publication.image, base));
     assert.equal(cover.status, 200);
-    assert.match(cover.headers.get("content-type"), /image\/png/);
+    assert.match(cover.headers.get("content-type"), /^image\/(?:png|jpeg)$/);
   }
 });
 
