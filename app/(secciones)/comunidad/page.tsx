@@ -19,7 +19,7 @@ export default function CommunityPage() {
       </header>
       <section className="tech-community panel" aria-labelledby="community-title">
         <header className="community-heading">
-          <div><p className="community-eyebrow">Mi casa en la comunidad</p><h2 id="community-title"><Image className="community-logo" src="/images/techriders-logo.png" alt="Tech Riders" width={1024} height={550} sizes="280px" /></h2></div>
+          <div><p className="community-eyebrow">Mi casa en la comunidad</p><h2 id="community-title"><a href={community.links[0].href} target="_blank" rel="noopener noreferrer"><Image className="community-logo" src="/images/techriders-logo.png" alt="Tech Riders" width={1024} height={550} sizes="280px" /></a></h2></div>
           <a className="button-outline" href={community.links[0].href} target="_blank" rel="noopener noreferrer">Conoce Tech Riders</a>
         </header>
         <div className="community-involvement">
@@ -54,7 +54,7 @@ export default function CommunityPage() {
         <ul>{speakerCommunities.map((item) => (
           <li key={item.title}>
             <a className="community-partner" href={item.href} target="_blank" rel="noopener noreferrer">
-              {item.logo && <span className="community-partner-logo"><Image src={item.logo} alt="" width={320} height={140} unoptimized /></span>}
+              {item.logo && <span className="community-partner-logo"><Image src={item.logo} alt="" width={320} height={140} sizes="(max-width: 480px) calc(100vw - 80px), (max-width: 1000px) calc(50vw - 60px), 240px" /></span>}
               <h3>{item.title}</h3>
             </a>
           </li>
@@ -78,6 +78,28 @@ export default function CommunityPage() {
             </a>
           </li>
         ))}</ul>
+      </section>
+      <section className="community-support" aria-labelledby="community-support-title">
+        <header className="community-support-heading">
+          <h2 id="community-support-title">Causas con las que colaboro</h2>
+          <p>Hay muchas formas de ayudar. Estas son algunas de las iniciativas con las que intento aportar mi granito de arena, directamente o a través de comunidades y eventos con los que comparto valores.</p>
+        </header>
+        <ul className="community-support-list">
+          {community.support.map((cause) => (
+            <li key={cause.title}>
+              <article>
+                <a className="community-support-logo" href={cause.href} target="_blank" rel="noopener noreferrer" aria-label={cause.title}><Image src={cause.logo} alt="" fill sizes="112px" /></a>
+                <div className="community-support-copy">
+                  <h3><a href={cause.href} target="_blank" rel="noopener noreferrer">{cause.title}</a></h3>
+                  <p className="community-support-initiative">{cause.initiative}</p>
+                  <p className="community-support-type">{cause.collaboration}</p>
+                  <p className="community-support-description">{cause.description}</p>
+                  {"context" in cause && <p className="community-support-context">{cause.context}</p>}
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );

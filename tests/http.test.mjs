@@ -209,7 +209,10 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages.contenido, /href="\/articulos"/);
   assert.match(pages.contenido, /Artículos para profundizar en arquitectura, IA y desarrollo/);
   assert.doesNotMatch(pages.contenido, /Los cinco últimos|Mi canal personal/);
-  for (const publication of publications.slice(0, 5)) assert.ok(pages.contenido.includes(`href="/articulos/${publication.slug}"`));
+  const articleCollection = pages.contenido.match(/<section class="content-collection" aria-labelledby="content-articles-title">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(articleCollection);
+  assert.equal([...articleCollection.matchAll(/class="archive-card panel"/g)].length, 4);
+  for (const publication of publications.slice(0, 4)) assert.ok(pages.contenido.includes(`href="/articulos/${publication.slug}"`));
   assert.match(pages.contenido, /alt="SertxitoLab: laboratorio de tecnología, código y experimentación"/);
   assert.match(pages.contenido, /alt="iaiaYo: conversaciones, experiencias e ideas sin filtros"/);
   assert.match(pages.contenido, /alt="Tech Riders Talks"/);
@@ -236,15 +239,15 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
-  assert.equal(speakerCommunities.length, 10);
+  assert.equal(speakerCommunities.length, 11);
   for (const item of speakerCommunities) {
     assert.ok(pages.comunidad.includes(item.title));
     assert.ok(pages.comunidad.includes(`href="${item.href}"`));
     if (item.logo) {
-      assert.ok(pages.comunidad.includes(`src="${item.logo}"`));
+      assert.ok(pages.comunidad.includes(`url=${encodeURIComponent(item.logo)}`));
       const logo = await fetch(new URL(item.logo, base));
       assert.equal(logo.status, 200);
-      assert.match(logo.headers.get("content-type"), /image\/png/);
+      assert.match(logo.headers.get("content-type"), /^image\//);
     }
   }
   const collaborations = pages.comunidad.match(/<section class="speaker-events panel"[\s\S]*?<\/section>/)?.[0];
@@ -254,6 +257,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal([...collaborations.matchAll(/class="community-partner"/g)].length, speakerCommunities.length);
   assert.ok(pages.comunidad.includes(community.volunteering));
   assert.equal(volunteeringPrograms.length, 2);
+  const programSection = pages.comunidad.match(/<ul class="volunteering-programs">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(programSection);
+  assert.ok(programSection.indexOf("Emprende por el Clima") < programSection.indexOf("ORIENTA-T"));
   for (const program of volunteeringPrograms) {
     assert.ok(pages.comunidad.includes(program.title));
     assert.ok(pages.comunidad.includes(program.description));
@@ -264,10 +270,28 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal(jaLogo.status, 200);
   assert.match(pages.contenido, /href="https:\/\/www\.youtube\.com\/@sertxito"[^>]*>Visitar el canal/);
   assert.ok(pages.comunidad.includes(`href="${community.links[0].href}"`));
+  assert.match(pages.comunidad, /<h2 id="community-title"><a href="https:\/\/www\.techriders\.es\/" target="_blank" rel="noopener noreferrer"><img[^>]+alt="Tech Riders"/);
   assert.match(pages.comunidad, /class="button-outline"[^>]*>Conoce Junior Achievement<\/a>/);
   assert.match(pages.comunidad, /<h2 id="volunteering-title"><a class="volunteering-brand"/);
   assert.ok(pages.comunidad.includes(encodeURIComponent("/images/techriders-logo.png")));
   assert.match(pages.comunidad, /Donde me implico especialmente/);
+  const supportSection = pages.comunidad.match(/<section class="community-support"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(supportSection);
+  assert.match(supportSection, /<h2 id="community-support-title">Causas con las que colaboro<\/h2>/);
+  assert.ok(supportSection.includes("Hay muchas formas de ayudar. Estas son algunas de las iniciativas con las que intento aportar mi granito de arena, directamente o a través de comunidades y eventos con los que comparto valores."));
+  for (const cause of community.support) {
+    assert.ok(supportSection.includes(cause.title));
+    assert.ok(supportSection.includes(cause.initiative));
+    assert.ok(supportSection.includes(cause.collaboration));
+    const optimizedImageUrl = cause.logo.endsWith(".svg") ? cause.logo : `url=${encodeURIComponent(cause.logo)}`;
+    assert.ok(supportSection.includes(optimizedImageUrl));
+    assert.ok(supportSection.includes(`<a class="community-support-logo" href="${cause.href}" target="_blank" rel="noopener noreferrer" aria-label="${cause.title}"><img`));
+    assert.ok(supportSection.includes(cause.description));
+    const logo = await fetch(new URL(cause.logo, base));
+    assert.equal(logo.status, 200);
+  }
+  assert.match(supportSection, /100 % del patrocinio se destina a la Fundación/);
+  assert.doesNotMatch(supportSection, /class="community-partner|class="community-initiative|€|euros|donado por Sertxito/i);
   assert.match(pages.comunidad, /Copilot Dev Days/);
   assert.match(pages.comunidad, /Tech Riders League/);
   assert.match(pages.comunidad, /Convertir comunidad en oportunidades reales/);

@@ -41,7 +41,7 @@ export default function ContentPage() {
       </header>
       <section className="content-collection" aria-labelledby="content-articles-title">
         <header className="community-heading"><div><h2 id="content-articles-title">Artículos</h2></div><Link className="button-outline" href="/articulos">Ver todos</Link></header>
-        <ContentCarousel title="Artículos">{publications.slice(0, 5).map((publication) => (
+        <ContentCarousel title="Artículos">{publications.slice(0, 4).map((publication) => (
           <li key={publication.slug}><Link className="archive-card panel" href={`/articulos/${publication.slug}`}>
             <div className="archive-cover"><Image src={publication.image} alt="" fill sizes="(max-width: 760px) 85vw, 380px" /></div>
             <div className="archive-copy"><p className="article-eyebrow">{publication.category}</p><h3>{publication.title}</h3><span className="archive-read">Leer artículo</span></div>
