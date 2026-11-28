@@ -220,7 +220,7 @@ export const community = {
       title: "#FPTour",
       contribution: "35 sesiones en el último año",
       description: "Llevamos sesiones técnicas y Power Skills a centros de FP, másteres y universidades para acercar el mundo profesional al aula y compartir lo que realmente ocurre fuera de ella.",
-      href: "https://www.techriders.es/",
+      href: "https://www.techriders.es/fp-tour",
     },
     {
       title: "Copilot Dev Days",

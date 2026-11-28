@@ -302,7 +302,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages.comunidad, /aprender, compartir y crear oportunidades para que otros también puedan crecer/);
   assert.match(pages.comunidad, /35 sesiones en el último año/);
   assert.match(pages.comunidad, /4 eventos · Hackathon final · 5 comunidades/);
-  assert.match(pages.comunidad, /<a href="https:\/\/www\.techriders\.es\/" target="_blank" rel="noopener noreferrer">#FPTour<\/a>/);
+  assert.match(pages.comunidad, /<a href="https:\/\/www\.techriders\.es\/fp-tour" target="_blank" rel="noopener noreferrer">#FPTour<\/a>/);
   assert.match(pages.comunidad, /<a href="https:\/\/githubcopilotdevdaysmadrid\.techriders\.es\/" target="_blank" rel="noopener noreferrer">Copilot Dev Days<\/a>/);
   assert.doesNotMatch(pages.comunidad, /<a[^>]+>Tech Riders League<\/a>/);
   assert.doesNotMatch(pages.comunidad, /Origen y comunidad abierta|Formación y otras colaboraciones/);
