@@ -380,7 +380,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   }
   assert.deepEqual(community.initiatives.map(({ title }) => title), ["#FPTour", "Copilot Dev Days", "Tech Riders League"]);
   assert.deepEqual(community.initiatives.map(({ href }) => href), [
-    "https://www.techriders.es/",
+    "https://www.techriders.es/fp-tour",
     "https://githubcopilotdevdaysmadrid.techriders.es/",
     null,
   ]);
