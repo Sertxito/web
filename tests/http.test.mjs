@@ -67,7 +67,7 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
   assert.equal(response.status, 200);
   const html = await response.text();
   for (const { value, label } of impactMetrics) {
-    assert.ok(html.includes(`<strong>${value}</strong>`), value);
+    assert.ok(html.includes(value === "∞" ? `<strong>${value}</strong>` : `<strong aria-label="${value}">${value}</strong>`), value);
     assert.ok(html.includes(label), label);
   }
   for (const id of ["publications-title", "events-title", "publicaciones", "eventos"]) {
@@ -377,11 +377,12 @@ test("el archivo y cada artículo se leen aquí completos, no son redirecciones 
     assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1);
     assert.ok(plainText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").includes(publication.title));
     assert.match(html, /property="og:type" content="article"/);
-    const body = html.match(/<div class="article-body">([\s\S]*?)<\/div>/)?.[1];
+    const body = html.match(/<div class="article-body(?: [^"]*)?">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(body, publication.slug);
     const markdown = await readPublication(publication);
     const expected = renderToStaticMarkup(createElement(Markdown, { skipHtml: true }, markdown));
-    assert.equal(plainText(body), plainText(expected), `Texto incompleto: ${publication.slug}`);
+    const bodyWithoutIcons = body.replace(/<span class="article-resource-icon-npm" aria-hidden="true">npm<\/span>/g, "");
+    assert.equal(plainText(bodyWithoutIcons), plainText(expected), `Texto incompleto: ${publication.slug}`);
     assert.doesNotMatch(body, /Recomendado por LinkedIn|media\.licdn\.com/);
     for (const [, image] of markdown.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
       assert.ok(body.includes(`src="${image}"`), image);
