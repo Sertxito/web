@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { channels, community, impactMetrics, navigation, placeholders, profile, projects, publications, speakerCommunities, talks, upcomingEvents, videoPlaylists } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
+import { getArticleResourceKind } from "../lib/publication-links.ts";
 
 const contentSource = readFileSync(new URL("../lib/content.ts", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
@@ -119,10 +120,10 @@ test("la portada conserva los cinco indicadores y las cifras de la referencia de
   assert.match(page, /className="hero-biography" id="sobre-mi"/);
   assert.deepEqual(impactMetrics.map(({ value, label }) => [value, label]), [
     ["+10", "Años de experiencia"],
-    ["+65", "Sesiones impartidas"],
-    ["+2k", "Seguidores"],
-    ["+50", "Sesiones organizadas"],
-    ["+10", "Presencias en grandes eventos al año"],
+    ["+75", "Sesiones impartidas"],
+    ["+2,3k", "Seguidores"],
+    ["+60", "Sesiones organizadas"],
+    ["+15", "Eventos al año"],
     ["∞", "Ganas de seguir aprendiendo"],
   ]);
   assert.match(page, /impactMetrics\.map/);
@@ -150,6 +151,14 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
   assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
   assert.deepEqual(publications[0], {
+    slug: "boost-frontend",
+    title: "Boost Frontend: un equipo de especialistas frontend dentro de GitHub Copilot",
+    description: "Boost Frontend reúne agentes, skills, prompts e instrucciones reutilizables para acelerar el desarrollo frontend con GitHub Copilot.",
+    category: "GitHub Copilot · Frontend · IA",
+    date: "2026-11-28",
+    image: "/images/publications/boost-frontend.png",
+  });
+  assert.deepEqual(publications[1], {
     slug: "architect-forensics-expert",
     title: "Antes de modernizar, toca entender",
     description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
@@ -188,7 +197,14 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
-  const forensicsArticle = await readPublication(publications[0]);
+  const boostFrontendArticle = await readPublication(publications[0]);
+  assert.match(boostFrontendArticle, /npx github:Sertxito\/boost_frontend/);
+  assert.match(boostFrontendArticle, /npx boost-frontend/);
+  assert.match(boostFrontendArticle, /boost-frontend-recursos\.png/);
+  assert.match(boostFrontendArticle, /boost-frontend-impulsa\.png/);
+  const forensicsPublication = publications.find(({ slug }) => slug === "architect-forensics-expert");
+  assert.ok(forensicsPublication);
+  const forensicsArticle = await readPublication(forensicsPublication);
   assert.match(forensicsArticle, /npx boost-architect-forensics-expert/);
   assert.match(forensicsArticle, /github\.com\/Sertxito\/boost_architect-forensics-expert/);
   assert.match(forensicsArticle, /npmjs\.com\/package\/boost-architect-forensics-expert/);
@@ -198,8 +214,17 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
   assert.match(forensicsArticle, /architect-forensics-expert-evolution-paths\.png/);
   const articleCss = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(articleCss, /\.article-body img \{[^}]*width: 94%; max-width: 1200px/);
+  assert.match(articleCss, /\.article-body-compact-images img \{[^}]*width: 75%; max-width: 900px/);
   await assert.rejects(readPublication({ ...publications[0], slug: "../secreto" }), /Slug de publicación no válido/);
   await assert.rejects(readPublication({ ...publications[0], slug: "no-existe" }), { code: "ENOENT" });
+});
+
+test("los enlaces a repositorios y paquetes conservan su icono tras las redirecciones de LinkedIn", () => {
+  assert.equal(getArticleResourceKind("https://github.com/Sertxito/boost_frontend"), "github");
+  assert.equal(getArticleResourceKind("https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fgithub%2Ecom%2FSertxito%2Fmcp-efficiency-engine"), "github");
+  assert.equal(getArticleResourceKind("https://www.npmjs.com/package/boost-frontend"), "npm");
+  assert.equal(getArticleResourceKind("https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fwww%2Enpmjs%2Ecom%2Fpackage%2Fmcp-efficiency-engine"), "npm");
+  assert.equal(getArticleResourceKind("https://docs.github.com/copilot"), undefined);
 });
 
 test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs oficiales y canales", () => {
@@ -296,7 +321,7 @@ test("las páginas permanecen en el servidor, sin recursos ni scripts externos",
     assert.doesNotMatch(source, /next\/font\/google|<script\b|<iframe\b/);
     if (file !== "video-playlist.tsx") assert.doesNotMatch(source, /https?:\/\//);
     else assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
-    if (!["content-carousel.tsx", "sticky-header.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
+    if (!["animated-metric.tsx", "content-carousel.tsx", "sticky-header.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);
   assert.doesNotMatch(layout, /canonical|metadataBase/);

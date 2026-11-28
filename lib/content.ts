@@ -285,10 +285,10 @@ export const community = {
 
 export const impactMetrics = [
   { value: "+10", label: "Años de experiencia", icon: "graduation" },
-  { value: "+65", label: "Sesiones impartidas", icon: "microphone" },
-  { value: "+2k", label: "Seguidores", icon: "chart" },
-  { value: "+50", label: "Sesiones organizadas", icon: "calendar" },
-  { value: "+10", label: "Presencias en grandes eventos al año", icon: "people" },
+  { value: "+75", label: "Sesiones impartidas", icon: "microphone" },
+  { value: "+2,3k", label: "Seguidores", icon: "chart" },
+  { value: "+60", label: "Sesiones organizadas", icon: "calendar" },
+  { value: "+15", label: "Eventos al año", icon: "people" },
   { value: "∞", label: "Ganas de seguir aprendiendo", icon: "heart" },
 ] as const;
 
@@ -351,6 +351,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 );
 
 export const publications: readonly Publication[] = [
+  {
+    slug: "boost-frontend",
+    title: "Boost Frontend: un equipo de especialistas frontend dentro de GitHub Copilot",
+    description: "Boost Frontend reúne agentes, skills, prompts e instrucciones reutilizables para acelerar el desarrollo frontend con GitHub Copilot.",
+    category: "GitHub Copilot · Frontend · IA",
+    date: "2026-11-28",
+    image: "/images/publications/boost-frontend.png",
+  },
   {
     slug: "architect-forensics-expert",
     title: "Antes de modernizar, toca entender",

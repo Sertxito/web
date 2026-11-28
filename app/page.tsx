@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon, SiteHeader, SiteFooter, type IconName } from "./site-chrome";
+import { AnimatedMetric } from "./animated-metric";
 import quoteImage from "./tecnologia-potente-mejora-vida-personas.png";
 import portrait from "./Sertxito.png";
 import {
@@ -79,7 +80,7 @@ export default function Home() {
         </section>
 
         <section className="stats-bar panel" aria-label="Impacto y trayectoria">
-          <ul>{impactMetrics.map((metric) => <li key={metric.label} className={metric.value === "∞" ? "metric-infinity" : undefined}><Icon name={metric.icon} /><div><strong>{metric.value}</strong><span>{metric.label}</span></div></li>)}</ul>
+          <ul>{impactMetrics.map((metric) => <li key={metric.label} className={metric.value === "∞" ? "metric-infinity" : undefined}><Icon name={metric.icon} /><div>{metric.value === "∞" ? <strong>{metric.value}</strong> : <AnimatedMetric value={metric.value} />}<span>{metric.label}</span></div></li>)}</ul>
           <blockquote>“Lo que aprendemos tiene más valor cuando lo compartimos”</blockquote>
         </section>
 
