@@ -3,10 +3,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
+import { Icon } from "../../site-chrome";
 import { publications } from "../../../lib/content";
 import { readPublication } from "../../../lib/publications";
+import { getArticleResourceKind } from "../../../lib/publication-links";
 
 type Props = { params: Promise<{ slug: string }> };
+type ArticleLinkProps = Pick<React.ComponentProps<"a">, "href" | "children">;
+
+function ArticleLink({ href, children }: ArticleLinkProps) {
+  const resourceKind = getArticleResourceKind(href);
+  return (
+    <a
+      href={href}
+      rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+      className={resourceKind ? "article-resource-link" : undefined}
+    >
+      {resourceKind === "github" && <Icon name="GitHub" className="article-resource-icon" />}
+      {resourceKind === "npm" && <span className="article-resource-icon-npm" aria-hidden="true">npm</span>}
+      {children}
+    </a>
+  );
+}
 
 export function generateStaticParams() {
   return publications.map(({ slug }) => ({ slug }));
@@ -57,7 +75,7 @@ export default async function PublicationPage({ params }: Props) {
           <p className="article-byline">Sergio Hierro · Sertxito <span aria-hidden="true">/</span> <time dateTime={publication.date}>{new Date(publication.date).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></p>
         </header>
         <div className="article-cover"><Image src={publication.image} alt="" fill unoptimized priority /></div>
-        <div className="article-body">
+        <div className={publication.slug === "boost-frontend" ? "article-body article-body-compact-images" : "article-body"}>
           <Markdown skipHtml components={{
             h1: heading(2),
             h2: heading(2),
@@ -65,7 +83,7 @@ export default async function PublicationPage({ params }: Props) {
             h4: heading(4),
             h5: heading(5),
             h6: heading(6),
-            a: ({ href, children }) => <a href={href} rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}>{children}</a>,
+            a: ArticleLink,
             img: ({ src, alt }) => {
               if (typeof src !== "string" || !/^\/images\/publications\/[\w-]+\.(png|jpg|webp)$/.test(src)) {
                 throw new Error(`Imagen de publicación no válida: ${String(src)}`);
