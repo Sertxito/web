@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${publication.title} · Sertxito`,
     description,
+    alternates: { canonical: `/articulos/${slug}` },
     openGraph: {
       title: publication.title,
       description,
@@ -47,7 +48,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "es_ES",
       publishedTime: publication.date,
       authors: ["Sergio Hierro"],
+      url: `/articulos/${slug}`,
+      images: [{ url: publication.image, alt: publication.title }],
     },
+    twitter: { card: "summary_large_image", title: publication.title, description, images: [publication.image] },
   };
 }
 
@@ -58,6 +62,17 @@ export default async function PublicationPage({ params }: Props) {
   const markdown = await readPublication(publication);
   const headingLevels = [...markdown.matchAll(/^(#{2,6})\s/gm)].map((match) => match[1].length);
   const headingShift = headingLevels.length ? Math.min(...headingLevels) - 2 : 0;
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: publication.title,
+    description: publication.description ?? `${publication.title}. Un artículo de Sergio Hierro sobre ${publication.category}.`,
+    image: `https://www.sertxito.es${publication.image}`,
+    datePublished: publication.date,
+    inLanguage: "es",
+    author: { "@type": "Person", name: "Sergio Hierro", url: "https://www.sertxito.es" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `https://www.sertxito.es/articulos/${slug}` },
+  };
   const heading = (level: 2 | 3 | 4 | 5 | 6) => {
     function MarkdownHeading({ children }: { children?: React.ReactNode }) {
       const Tag = `h${Math.max(2, level - headingShift)}` as "h2";
@@ -67,6 +82,7 @@ export default async function PublicationPage({ params }: Props) {
   };
   return (
     <main id="lectura" className="article-page" tabIndex={-1}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
       <article>
         <header className="article-heading">
           <Link className="article-back" href="/articulos">Todos los artículos</Link>

@@ -6,6 +6,7 @@ import { VideoPlaylist } from "../../video-playlist";
 export const metadata: Metadata = {
   title: "Sesiones · Sertxito",
   description: "Sesiones prácticas de Sergio Hierro sobre tecnología, Power Skills y experiencias reales del sector.",
+  alternates: { canonical: "/sesiones" },
 };
 
 export default function SessionsPage() {

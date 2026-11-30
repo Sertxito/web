@@ -64,7 +64,9 @@ test("los placeholders originales se conservan como referencia y solo se muestra
 
 test("la navegación apunta a la composición nueva, sin secciones antiguas duplicadas", () => {
   assert.deepEqual(navigation.map(({ id }) => id), ["sobre-mi", "sesiones", "proyectos", "contenido", "comunidad"]);
-  assert.ok(chrome.includes('href={`/${id}`}'));
+  const mainNavigation = readFileSync(new URL("../app/main-navigation.tsx", import.meta.url), "utf8");
+  assert.ok(mainNavigation.includes('href={`/${id}`}'));
+  assert.ok(mainNavigation.includes('aria-current={pathname === `/${id}` ? "page" : undefined}'));
   assert.doesNotMatch(page, /charlas?/i);
   assert.doesNotMatch(JSON.stringify({ navigation, impactMetrics }), /charlas?/i);
   for (const { id } of navigation) assert.ok(page.includes(`id="${id}"`), id);
@@ -261,7 +263,12 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
 test("los episodios recientes de Tech Riders Talks están ordenados por fecha", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);
-  assert.deepEqual(playlist.videos.slice(0, 3), [
+  assert.deepEqual(playlist.videos.slice(0, 4), [
+    {
+      id: "T9Ywov9oE14",
+      title: "¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo",
+      publishedAt: "2026-11-30",
+    },
     {
       id: "4Qj4CZ4HvYo",
       title: "De Filología a Ciberseguridad: nunca es tarde para cambiar | Lidia Fernández",
@@ -318,13 +325,14 @@ test("la cabecera sigue visible y reserva su altura para los destinos de navegac
 test("las páginas permanecen en el servidor, sin recursos ni scripts externos", () => {
   for (const file of readdirSync(new URL("../app", import.meta.url)).filter((name) => /\.(tsx|css)$/.test(name))) {
     const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /next\/font\/google|<script\b|<iframe\b/);
-    if (file !== "video-playlist.tsx") assert.doesNotMatch(source, /https?:\/\//);
-    else assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
-    if (!["animated-metric.tsx", "content-carousel.tsx", "sticky-header.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
+    assert.doesNotMatch(source, /next\/font\/google|<iframe\b/);
+    if (!["video-playlist.tsx", "layout.tsx"].includes(file)) assert.doesNotMatch(source, /https?:\/\//);
+    if (file === "video-playlist.tsx") assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
+    if (!["animated-metric.tsx", "content-carousel.tsx", "sticky-header.tsx", "main-navigation.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);
-  assert.doesNotMatch(layout, /canonical|metadataBase/);
+  assert.match(layout, /canonical: "\/"|metadataBase/);
+  assert.match(layout, /application\/ld\+json/);
 });
 
 test("el perfil recuperado aporta biografía, sesiones y repos públicos sin datos privados", () => {
@@ -380,7 +388,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   }
   assert.deepEqual(community.initiatives.map(({ title }) => title), ["#FPTour", "Copilot Dev Days", "Tech Riders League"]);
   assert.deepEqual(community.initiatives.map(({ href }) => href), [
-    "https://www.techriders.es/",
+    "https://www.techriders.es/fp-tour",
     "https://githubcopilotdevdaysmadrid.techriders.es/",
     null,
   ]);
