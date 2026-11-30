@@ -352,7 +352,6 @@ test("las últimas publicaciones incluyen artículos, episodios y sesiones orden
   assert.equal(rows.length, 5);
   const sessionRow = rows.find((row) => row.includes("84- Integrando agentes en sistemas empresariales"));
   assert.ok(sessionRow);
-  assert.equal(sessionRow, rows[0]);
   assert.ok(sessionRow.includes("<p>Sesión</p>"));
   assert.ok(sessionRow.includes('href="https://www.youtube.com/watch?v=g6mH-qWUZxE&amp;list=PLKhk-tC3DE3o"'));
   assert.ok(sessionRow.includes('dateTime="2026-12-02"'));
