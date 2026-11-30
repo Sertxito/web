@@ -174,6 +174,7 @@ type PlaylistVideo = {
   id: string;
   title: string;
   publishedAt?: string;
+  announcedAt?: string;
 };
 
 type VideoPlaylist = {
@@ -187,6 +188,7 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
   { title: "SertxitoLab", id: "PLO-_RazBIe6M", description: "Código, demos y experimentos: aprender tecnología metiendo las manos en ella.", videos: [] },
   { title: "iaiaYo", id: "PLAwcntjsKdkk", description: "IA, tecnología, comunidad y reflexiones personales. La vida, mejor sin filtros.", videos: [] },
   { title: "Sesiones", id: "PLKhk-tC3DE3o", description: "Sesiones completas: problemas reales, decisiones y aprendizajes compartidos.", videos: [
+    { id: "g6mH-qWUZxE", title: "84- Integrando agentes en sistemas empresariales", publishedAt: "2026-11-27", announcedAt: "2026-12-02" },
     { id: "gtK6PDgFV34", title: "Arquitecturas Agentic First: más IA no siempre es mejor" },
     { id: "awZdS-uaMJI", title: "DB Boost: rompiendo la dependencia de SQL legacy" },
     { id: "HboB2fEDIFA", title: "RAGs y agentes sin arruinarte" },
