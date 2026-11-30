@@ -6,6 +6,7 @@ import { publications } from "../../lib/content";
 export const metadata: Metadata = {
   title: "Artículos · Sertxito",
   description: "Artículos de Sergio Hierro sobre arquitectura, inteligencia artificial y tecnología. Texto completo y recursos en su propia web.",
+  alternates: { canonical: "/articulos" },
 };
 
 export default function PublicationsPage() {

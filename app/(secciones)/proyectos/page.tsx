@@ -4,6 +4,7 @@ import { projects } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Proyectos · Sertxito",
   description: "Proyectos, herramientas y repositorios de Sergio Hierro: arquitectura e implementación como evidencia.",
+  alternates: { canonical: "/proyectos" },
 };
 
 export default function ProjectsPage() {

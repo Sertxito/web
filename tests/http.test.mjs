@@ -74,8 +74,11 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
     assert.equal([...html.matchAll(new RegExp(`id="${id}"`, "g"))].length, 1, id);
   }
   assert.ok(html.includes("Últimas publicaciones"));
+  assert.ok(html.includes("¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo"));
   assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
   assert.ok(html.includes("Pódcast · Tech Riders Talks"));
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=T9Ywov9oE14&amp;list=PLBLphAcWtA7A"'));
+  assert.ok(html.includes('dateTime="2026-11-30"'));
   assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
   assert.ok(html.includes('dateTime="2026-11-09"'));
   assert.doesNotMatch(html, /class="speaker-events panel"/);
