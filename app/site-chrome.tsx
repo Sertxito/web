@@ -1,6 +1,7 @@
 import { Brand } from "./brand";
 import { StickyHeader } from "./sticky-header";
-import { channels, navigation } from "@/lib/content";
+import { MainNavigation } from "./main-navigation";
+import { channels } from "@/lib/content";
 
 export type IconName =
   | "people" | "chart" | "graduation" | "calendar" | "heart"
@@ -60,9 +61,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   return (
     <StickyHeader home={home}>
       <a className="brand-link" href={`${prefix}#principal`} aria-label="Sertxito · Inicio"><Brand /></a>
-      <nav aria-label="Navegación principal">
-        <ul>{navigation.map(({ label, id }) => <li key={id}><a href={`/${id}`}>{label}</a></li>)}</ul>
-      </nav>
+      <MainNavigation />
       <div className="header-actions"><SocialLinks /></div>
     </StickyHeader>
   );

@@ -11,6 +11,7 @@ import techRidersTalksArtwork from "../../talks.jpg";
 export const metadata: Metadata = {
   title: "Contenido · Sertxito",
   description: "Artículos para profundizar y vídeos para experimentar, conversar y acercar la tecnología a las personas.",
+  alternates: { canonical: "/contenido" },
 };
 
 const videoSections = [

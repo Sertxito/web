@@ -74,10 +74,10 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
     assert.equal([...html.matchAll(new RegExp(`id="${id}"`, "g"))].length, 1, id);
   }
   assert.ok(html.includes("Últimas publicaciones"));
-  assert.ok(html.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
+  assert.ok(html.includes("¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo"));
   assert.ok(html.includes("Pódcast · Tech Riders Talks"));
-  assert.ok(html.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
-  assert.ok(html.includes('dateTime="2026-11-09"'));
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=T9Ywov9oE14&amp;list=PLBLphAcWtA7A"'));
+  assert.ok(html.includes('dateTime="2026-11-30"'));
   assert.doesNotMatch(html, /class="speaker-events panel"/);
   assert.doesNotMatch(html, /href="#inicio">Inicio<\/a>/);
   assert.ok(html.includes("Próximos eventos"));
@@ -302,7 +302,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages.comunidad, /aprender, compartir y crear oportunidades para que otros también puedan crecer/);
   assert.match(pages.comunidad, /35 sesiones en el último año/);
   assert.match(pages.comunidad, /4 eventos · Hackathon final · 5 comunidades/);
-  assert.match(pages.comunidad, /<a href="https:\/\/www\.techriders\.es\/" target="_blank" rel="noopener noreferrer">#FPTour<\/a>/);
+  assert.match(pages.comunidad, /<a href="https:\/\/www\.techriders\.es\/fp-tour" target="_blank" rel="noopener noreferrer">#FPTour<\/a>/);
   assert.match(pages.comunidad, /<a href="https:\/\/githubcopilotdevdaysmadrid\.techriders\.es\/" target="_blank" rel="noopener noreferrer">Copilot Dev Days<\/a>/);
   assert.doesNotMatch(pages.comunidad, /<a[^>]+>Tech Riders League<\/a>/);
   assert.doesNotMatch(pages.comunidad, /Origen y comunidad abierta|Formación y otras colaboraciones/);
@@ -417,7 +417,8 @@ test("el icono de identidad se sirve localmente", async () => {
     assert.match(html, new RegExp(`class="footer-copyright">© (?:<!-- -->)?${new Date().getFullYear()}(?:<!-- -->)? Sergio Hierro\\. Todos los derechos reservados\\.<\\/p>`));
     for (const { id, label } of navigation) {
       const href = `/${id}`;
-      assert.ok(html.includes(`href="${href}">${label}</a>`));
+      assert.ok(html.includes(`href="${href}"`));
+      assert.ok(html.includes(`>${label}</a>`));
     }
   }
 });
