@@ -5,6 +5,7 @@ import { community, speakerCommunities, volunteeringPrograms } from "@/lib/conte
 export const metadata: Metadata = {
   title: "Comunidad · Sertxito",
   description: "Tech Riders y mi labor como Staff Lead: formación, mentoría y organización de #FPTour, Copilot Dev Days y Tech Riders League.",
+  alternates: { canonical: "/comunidad" },
 };
 
 export default function CommunityPage() {

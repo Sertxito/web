@@ -7,6 +7,7 @@ import { credentials, profile } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Sobre mí · Sertxito",
   description: "Soy Guayekano, mitad guadarrameño y mitad vallecano. Tecnología, comunidad y personas que se cruzan en el camino. Nos vemos en los bares.",
+  alternates: { canonical: "/sobre-mi" },
 };
 
 export default function AboutPage() {

@@ -194,6 +194,7 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
     { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
   ] },
   { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
+    { id: "T9Ywov9oE14", title: "¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo", publishedAt: "2026-11-30" },
     { id: "4Qj4CZ4HvYo", title: "De Filología a Ciberseguridad: nunca es tarde para cambiar | Lidia Fernández", publishedAt: "2026-11-23" },
     { id: "2xpWeJyX-f4", title: "Ciberseguridad en la era de la IA: ¿estamos preparados? 🔐🤖 | Arturo Martos", publishedAt: "2026-11-16" },
     { id: "5J9JZKrNXyI", title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", publishedAt: "2026-11-09" },
