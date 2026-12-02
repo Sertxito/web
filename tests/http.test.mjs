@@ -33,7 +33,7 @@ test("la página de producción entrega el contenido y las anclas en el HTML del
     ...projects.map(({ href }) => href), ...talks.map(({ href }) => href),
     ...community.links.map(({ href }) => href),
     ...upcomingEvents.map(({ href }) => href),
-    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks" || title === "Sesiones").flatMap(({ id, videos }) =>
       videos.filter(({ publishedAt }) => publishedAt).map((video) => youtubeVideoUrl(video.id, id).replaceAll("&", "&amp;")),
     ),
   ]);
@@ -201,7 +201,11 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   for (const video of sessionsPlaylist.videos.slice(0, 5)) {
     const href = `https://www.youtube.com/watch?v=${video.id}&amp;list=${sessionsPlaylist.id}`;
     assert.ok(pages.sesiones.includes(`href="${href}"`));
+    assert.ok(pages.sesiones.includes(video.title));
     assert.ok(!pages.contenido.includes(video.id));
+    const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
+    assert.equal(thumbnail.status, 200);
+    assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
   }
   assert.equal(
     [...pages.sesiones.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${sessionsPlaylist.id}"`, "g"))].length,
@@ -329,16 +333,16 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(html, /gmail\.com|API_KEY|Bearer |1\.950 seguidores|certificación vigente/i);
 });
 
-test("las últimas publicaciones incluyen artículos y episodios ordenados por fecha", async () => {
+test("las últimas publicaciones incluyen artículos, episodios y sesiones ordenados por fecha", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
   const expected = [
     ...publications.map(({ slug, title, date, image }) => ({ title, date, image, href: `/articulos/${slug}` })),
-    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks").flatMap(({ id, videos }) =>
+    ...videoPlaylists.filter(({ title }) => title === "Tech Riders Talks" || title === "Sesiones").flatMap(({ id, videos }) =>
       videos.filter(({ publishedAt }) => publishedAt).map((video) => ({
         title: video.title,
-        date: video.publishedAt,
+        date: video.announcedAt ?? video.publishedAt,
         image: `/images/videos/${video.id}.jpg`,
         href: youtubeVideoUrl(video.id, id),
       })),
@@ -346,6 +350,14 @@ test("las últimas publicaciones incluyen artículos y episodios ordenados por f
   ].toSorted((left, right) => right.date.localeCompare(left.date)).slice(0, 5);
   const rows = [...html.matchAll(/<a class="publication-row"[^>]*>[\s\S]*?<\/a>/g)].map(([row]) => row);
   assert.equal(rows.length, 5);
+  const sessionRow = rows.find((row) => row.includes("84- Integrando agentes en sistemas empresariales"));
+  assert.ok(sessionRow);
+  assert.equal(sessionRow, rows[0]);
+  assert.ok(sessionRow.includes("<p>Sesión</p>"));
+  assert.ok(sessionRow.includes('href="https://www.youtube.com/watch?v=g6mH-qWUZxE&amp;list=PLKhk-tC3DE3o"'));
+  assert.ok(sessionRow.includes('dateTime="2026-12-02"'));
+  assert.ok(sessionRow.includes('target="_blank"'));
+  assert.ok(sessionRow.includes('rel="noopener noreferrer"'));
   for (const [index, publication] of expected.entries()) {
     const row = rows[index];
     assert.ok(plainText(row).includes(publication.title), publication.title);
