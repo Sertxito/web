@@ -260,6 +260,17 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
   assert.match(chrome, /<div className="header-actions"><SocialLinks \/><\/div>/);
 });
 
+test("la nueva sesión de agentes empresariales aparece primero", () => {
+  const playlist = videoPlaylists.find(({ title }) => title === "Sesiones");
+  assert.ok(playlist);
+  assert.deepEqual(playlist.videos[0], {
+    id: "g6mH-qWUZxE",
+    title: "84- Integrando agentes en sistemas empresariales",
+    publishedAt: "2026-11-27",
+    announcedAt: "2026-12-02",
+  });
+});
+
 test("los episodios recientes de Tech Riders Talks están ordenados por fecha", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);

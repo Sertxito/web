@@ -15,14 +15,15 @@ import {
   youtubeVideoUrl,
 } from "@/lib/content";
 
-const podcastPublications = videoPlaylists.flatMap((playlist) => {
-  if (playlist.title !== "Tech Riders Talks") return [];
+const videoPublications = videoPlaylists.flatMap((playlist) => {
+  const category = playlist.title === "Tech Riders Talks" ? "Pódcast · Tech Riders Talks" : playlist.title === "Sesiones" ? "Sesión" : null;
+  if (!category) return [];
   return playlist.videos.flatMap((video) => {
     if (!video.publishedAt) return [];
     return [{
       title: video.title,
-      category: "Pódcast · Tech Riders Talks",
-      date: video.publishedAt,
+      category,
+      date: video.announcedAt ?? video.publishedAt,
       image: `/images/videos/${video.id}.jpg`,
       href: youtubeVideoUrl(video.id, playlist.id),
       external: true,
@@ -39,7 +40,7 @@ const latestPublications = [
     href: `/articulos/${slug}`,
     external: false,
   })),
-  ...podcastPublications,
+  ...videoPublications,
 ].toSorted((left, right) => right.date.localeCompare(left.date)).slice(0, 5);
 
 const interests: readonly { name: string; icon: IconName }[] = [
