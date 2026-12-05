@@ -150,8 +150,10 @@ infra/
   deploy.yml            Despliegue de la aplicación
   infra.yml             Validación y despliegue de infraestructura
   sync-tech-riders-talks.yml Sincronización semanal de la playlist
+  scheduled-merge.yml   Merge programado de PRs
 scripts/
   sync-tech-riders-talks.mjs Actualización de episodios y miniaturas
+  scheduled-merge.mjs   Validación y ejecución de merges programados
   setup-azure-auth-for-pipeline.ps1
 .azure/
   pipeline-setup.md     Procedimiento de bootstrap, OIDC y dominio
@@ -337,6 +339,33 @@ el acceso automatizado: en ese caso, o si falla una miniatura, el push o la
 solicitud de despliegue, la ejecución falla sin ocultar el error. Si el push tuvo
 éxito pero falló la solicitud de despliegue, ejecuta **Deploy** manualmente desde
 `main`.
+
+### Merge programado de una PR
+
+1. Abre una PR hacia `main`, espera a que pase la CI y añade una línea
+   independiente a su descripción, por ejemplo:
+
+   ```text
+   Merge programado: 2026-12-07T14:05:00+01:00
+   ```
+
+   Usa la hora de Madrid con segundos y el offset correcto: `+01:00` en
+   invierno o `+02:00` en verano. Las fechas inválidas o ambiguas se rechazan.
+2. Añade la etiqueta `merge-programado`. Para cancelar, retira la etiqueta
+   antes de la ejecución.
+3. El workflow revisa las PRs cada cinco minutos y nunca fusiona antes de la
+   hora. Comprueba que la PR no sea borrador, que la CI y el resto de checks
+   hayan terminado correctamente y que las revisiones y reglas de GitHub no
+   bloqueen el merge. La fusión exige el mismo SHA comprobado; no salta
+   protecciones. GitHub Actions puede retrasar o incluso omitir una ejecución;
+   el despliegue comienza después y tarda unos minutos.
+4. Al procesar una PR, retira la etiqueta para evitar reintentos. Si algo no
+   está listo, falla y deja un comentario en la PR; corrige el problema y
+   vuelve a añadir la etiqueta con una fecha nueva. Si no puede retirar la
+   etiqueta, la ejecución falla y es necesario revisarla para evitar intentos
+   posteriores. Si el merge sucede pero no se puede solicitar el despliegue,
+   ejecuta **Deploy** manualmente. Los fallos quedan en GitHub Actions; las
+   notificaciones dependen de la configuración de GitHub.
 
 ### Infraestructura
 
