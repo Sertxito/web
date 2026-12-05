@@ -19,8 +19,11 @@ autenticación de usuarios ni almacenamiento mutable.
 
 ```mermaid
 flowchart LR
-    author["Desarrollo editorial<br/>lib/content.ts · content/publications/*.md · public/"]
+    author["Desarrollo editorial<br/>lib/content.ts · content/ · public/"]
     repo["Repositorio GitHub"]
+    youtube["Páginas públicas de YouTube"]
+    sync["GitHub Actions<br/>sincronización semanal"]
+    youtube --> sync --> repo
 
     subgraph ci["GitHub Actions · aplicación"]
         checks["CI: lint · tipos · tests · build"]
@@ -61,6 +64,8 @@ flowchart LR
   desplazamiento del carrusel.
 - **`lib/content.ts`** es el catálogo tipado de perfil, navegación, proyectos,
   sesiones, eventos, enlaces sociales, playlists y publicaciones.
+- **`content/tech-riders-talks.json`** contiene los episodios sincronizados de
+  Tech Riders Talks, que el catálogo incorpora durante el build.
 - **`content/publications/`** guarda el cuerpo de los artículos en Markdown.
   `lib/publications.ts` lee el archivo asociado al slug; la ruta
   `app/articulos/[slug]/page.tsx` construye las páginas conocidas durante el
@@ -85,7 +90,8 @@ flowchart LR
    recursos locales; las acciones de carrusel y medición de cabecera se
    hidratan en el cliente.
 5. Los botones a YouTube, LinkedIn, GitHub, Sessionize y otras comunidades son
-   enlaces a esos servicios, no integraciones API de servidor a servidor.
+   enlaces a esos servicios. La sincronización semanal consulta YouTube desde
+   GitHub Actions, no desde el servidor de la web.
 
 No existe el flujo habitual `Frontend → API → base de datos`. La web es de
 lectura y sus datos editoriales se versionan con la propia aplicación.
@@ -128,11 +134,13 @@ lib/
   publications.ts       Lectura validada de Markdown por slug
 content/
   publications/         Cuerpo Markdown de los artículos
+  tech-riders-talks.json Episodios de la playlist
 public/
   images/               Marca, contenido, eventos y miniaturas locales
 tests/
   content.test.mjs      Pruebas de datos y contratos de contenido
   http.test.mjs         Pruebas HTTP contra el servidor local
+  sync-talks.test.mjs   Pruebas de sincronización de vídeos
 infra/
   main.bicep            Composición de recursos a nivel de resource group
   main.parameters.json  Parámetros del entorno desplegado
@@ -141,7 +149,9 @@ infra/
   ci.yml                Validación, build y prueba del paquete
   deploy.yml            Despliegue de la aplicación
   infra.yml             Validación y despliegue de infraestructura
+  sync-tech-riders-talks.yml Sincronización semanal de la playlist
 scripts/
+  sync-tech-riders-talks.mjs Actualización de episodios y miniaturas
   setup-azure-auth-for-pipeline.ps1
 .azure/
   pipeline-setup.md     Procedimiento de bootstrap, OIDC y dominio
@@ -246,7 +256,8 @@ desarrollo.
 ## Datos y almacenamiento
 
 - **Persistencia editorial:** Git es la fuente de verdad. Los metadatos y
-  listados están en `lib/content.ts`; los artículos completos, en
+  listados están en `lib/content.ts`, salvo los episodios de Tech Riders Talks
+  en `content/tech-riders-talks.json`; los artículos completos, en
   `content/publications/*.md`; las imágenes se versionan bajo `public/`.
 - **Generación:** `generateStaticParams()` obtiene los slugs de la lista
   tipada de publicaciones. `dynamicParams = false` evita aceptar slugs que no
@@ -301,6 +312,31 @@ exclusivos de infraestructura o Markdown; también permite ejecución manual.
 Invoca el workflow CI, descarga el artefacto generado, inicia sesión con OIDC,
 despliega el ZIP mediante `az webapp deploy` y reintenta una petición a `/`
 hasta obtener HTTP 200 (30 intentos, 10 segundos entre ellos).
+
+### Actualización de Tech Riders Talks
+
+`.github/workflows/sync-tech-riders-talks.yml` consulta la playlist pública
+de Tech Riders Talks los lunes a las 14:05 en `Europe/Madrid` y también se puede
+ejecutar manualmente desde `main`. GitHub Actions puede iniciar una ejecución
+programada con retraso.
+
+No necesita clave ni API. El workflow debe estar en la rama predeterminada;
+su token necesita permisos de escritura de contenido y Actions, y la
+configuración y las reglas de protección de `main` deben permitir el push del
+bot.
+
+El script lee las páginas públicas de YouTube y comprueba los primeros tres
+vídeos de la playlist, que debe mantenerse ordenada con los más recientes
+primero. Añade los nuevos desde la fecha del último episodio catalogado,
+conserva los anteriores y descarga sus miniaturas. Así aparecen
+en la playlist de `/contenido` y, según su fecha, en «Últimas publicaciones».
+Si no hay novedades no crea commit ni despliega. Antes de hacer push ejecuta
+lint, tipos, pruebas y build; después solicita el workflow de despliegue, que
+ejecuta su propia CI. YouTube puede cambiar el formato de sus páginas o bloquear
+el acceso automatizado: en ese caso, o si falla una miniatura, el push o la
+solicitud de despliegue, la ejecución falla sin ocultar el error. Si el push tuvo
+éxito pero falló la solicitud de despliegue, ejecuta **Deploy** manualmente desde
+`main`.
 
 ### Infraestructura
 

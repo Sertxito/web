@@ -1,0 +1,62 @@
+name: Sync Tech Riders Talks
+
+on:
+  schedule:
+    - cron: "5 14 * * 1"
+      timezone: "Europe/Madrid"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-tech-riders-talks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require main branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Run this workflow on main." >&2
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Synchronize public videos
+        run: node scripts/sync-tech-riders-talks.mjs
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet -- content/tech-riders-talks.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install dependencies
+        if: steps.changes.outputs.changed == 'true'
+        run: npm ci
+      - name: Validate update
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Commit and publish
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/tech-riders-talks.json public/images/videos
+          git commit -m "Update Tech Riders Talks videos"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
