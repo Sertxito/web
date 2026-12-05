@@ -288,7 +288,7 @@ test("la nueva sesión de agentes empresariales aparece primero", () => {
 test("los episodios recientes de Tech Riders Talks están ordenados por fecha", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);
-  assert.deepEqual(playlist.videos.slice(0, 4), [
+  const existingEpisodes = [
     {
       id: "T9Ywov9oE14",
       title: "¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo",
@@ -309,7 +309,10 @@ test("los episodios recientes de Tech Riders Talks están ordenados por fecha", 
       title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks",
       publishedAt: "2026-11-09",
     },
-  ]);
+  ];
+  assert.deepEqual(playlist.videos.filter(({ id }) => existingEpisodes.some((episode) => episode.id === id)), existingEpisodes);
+  const dates = playlist.videos.flatMap(({ publishedAt }) => publishedAt ? [publishedAt] : []);
+  assert.deepEqual(dates, dates.toSorted().reverse());
 });
 
 test("las redes recuperadas tienen destinos explícitos", () => {

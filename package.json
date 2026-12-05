@@ -9,9 +9,9 @@
     "build": "next build && npm run standalone:assemble",
     "start": "node .next/standalone/server.js",
     "standalone:assemble": "node scripts/assemble-standalone.mjs",
-    "lint": "eslint app lib tests eslint.config.mjs next.config.ts",
+    "lint": "eslint app lib scripts tests eslint.config.mjs next.config.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test tests/content.test.mjs",
+    "test": "node --test tests/content.test.mjs tests/sync-talks.test.mjs tests/scheduled-merge.test.mjs",
     "test:http": "node --test tests/http.test.mjs"
   },
   "dependencies": {
