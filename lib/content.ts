@@ -355,6 +355,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
+    slug: "boost-backend",
+    title: "¡No hay front sin back! Boost Backend: especialistas para arrancar, revisar y evolucionar nuestros backends",
+    description: "Boost Backend reúne especialistas y capacidades para arrancar, revisar y evolucionar backends con decisiones basadas en evidencias.",
+    category: "GitHub Copilot · Backend · IA",
+    date: "2026-12-05",
+    image: "/images/publications/boost-backend.png",
+  },
+  {
     slug: "boost-frontend",
     title: "Boost Frontend: un equipo de especialistas frontend dentro de GitHub Copilot",
     description: "Boost Frontend reúne agentes, skills, prompts e instrucciones reutilizables para acelerar el desarrollo frontend con GitHub Copilot.",
