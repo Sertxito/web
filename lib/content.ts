@@ -1,3 +1,5 @@
+import techRidersTalks from "../content/tech-riders-talks.json" with { type: "json" };
+
 export const navigation = [
   { label: "Sobre mí", id: "sobre-mi" },
   { label: "Sesiones", id: "sesiones" },
@@ -195,17 +197,7 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
     { id: "vncHQDNPjEw", title: "Qué es ser Full Stack Developer en el mundo real" },
     { id: "Nuzkm3uyr40", title: "Academyverso 2025: MCP + IA, el nuevo ADN del desarrollo moderno" },
   ] },
-  { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: [
-    { id: "T9Ywov9oE14", title: "¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo", publishedAt: "2026-11-30" },
-    { id: "4Qj4CZ4HvYo", title: "De Filología a Ciberseguridad: nunca es tarde para cambiar | Lidia Fernández", publishedAt: "2026-11-23" },
-    { id: "2xpWeJyX-f4", title: "Ciberseguridad en la era de la IA: ¿estamos preparados? 🔐🤖 | Arturo Martos", publishedAt: "2026-11-16" },
-    { id: "5J9JZKrNXyI", title: "Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks", publishedAt: "2026-11-09" },
-    { id: "loNECO-PUuw", title: "De alumnos a Tech Riders: un año de aprendizaje, comunidad y mucho cachondeo | Salero de Ming" },
-    { id: "Oa9f7FS0o5U", title: "Del máster al proyecto real: primeros pasos como desarrolladoras | Mónica Delgado y Marta Fraile" },
-    { id: "LY5Ye8bvYJs", title: "Cuando una web no habla: accesibilidad en primera persona | Karina Ramírez y Ramón Corominas" },
-    { id: "KgqzHLnNniA", title: "Realidad Extendida, UX y diseño inmersivo: cuando la tecnología desaparece | Estefany Duran" },
-    { id: "obJvg2uHrR0", title: "UX, accesibilidad y diseño de producto: crea experiencias que todos entiendan | Jorge Barriobero" },
-  ] },
+  { title: "Tech Riders Talks", id: "PLBLphAcWtA7A", description: "Personas que trabajan en tecnología: trayectorias, errores y experiencias sin filtros.", videos: techRidersTalks },
 ];
 
 export function youtubeVideoUrl(videoId: string, playlistId: string) {
