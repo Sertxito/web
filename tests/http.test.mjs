@@ -62,6 +62,14 @@ test("una ruta desconocida devuelve 404 con una salida al inicio", async () => {
   assert.equal(illustration.status, 200);
 });
 
+test("los recursos de Boost Cloud muestran los iconos y enlaces a GitHub y npm", async () => {
+  const response = await fetch(new URL("/articulos/boost-cloud", base));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<a href="https:\/\/github\.com\/Sertxito\/boost_cloud"[^>]*class="article-resource-link"><svg[^>]*class="article-resource-icon"/);
+  assert.match(html, /<a href="https:\/\/www\.npmjs\.com\/package\/boost-cloud"[^>]*class="article-resource-link"><span class="article-resource-icon-npm" aria-hidden="true">npm<\/span>/);
+});
+
 test("el HTML contiene una sola composición, cinco indicadores e iconos sociales en cabecera y pie", async () => {
   const response = await fetch(base);
   assert.equal(response.status, 200);
