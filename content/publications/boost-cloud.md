@@ -154,5 +154,5 @@ Es la que podemos justificar, operar y evolucionar.
 
 ## Recursos
 
-- Repositorio: https://github.com/Sertxito/boost_cloud
-- npm: `boost-cloud`
+- [Repositorio de Boost Cloud](https://github.com/Sertxito/boost_cloud)
+- [Paquete Boost Cloud en npm](https://www.npmjs.com/package/boost-cloud): `boost-cloud`
