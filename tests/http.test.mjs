@@ -89,6 +89,7 @@ test("el HTML contiene una sola composición, cinco indicadores e iconos sociale
   for (const event of upcomingEvents) {
     assert.ok(html.includes(event.title));
     assert.ok(html.includes(event.description));
+    if (event.dateDetails) assert.ok(html.includes(`<p>${event.description}</p><p>${event.dateDetails}</p>`));
     if (event.date) assert.ok(html.includes(`dateTime="${event.date}"`));
     else assert.ok(html.includes(`<span class="event-date event-date-upcoming"><strong>${event.dateLabel}</strong></span>`));
     assert.ok(html.includes(`href="${event.href}"`));

@@ -248,10 +248,20 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
     ["Próximamente", "https://www.youtube.com/@sertxito"],
     ["Próximamente", "https://www.youtube.com/@sertxito"],
     ["2026-12-11", "https://christmaspowerdataplatform.com/"],
+    ["2026-12-26", "https://community.fabric.microsoft.com/group/FabricUserGroupESP"],
   ]);
-  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "speaker"]);
+  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "speaker", "speaker"]);
   assert.equal(upcomingEvents[2].title, "Encontré el experimento perfecto. ¿Y ahora qué?");
-  assert.match(upcomingEvents[2].description, /Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026/);
+  assert.equal(upcomingEvents[2].description, "Christmas Power Data Platform · En línea");
+  assert.equal(upcomingEvents[2].dateDetails, "11–12 dic 2026");
+  assert.deepEqual(upcomingEvents[3], {
+    title: "Del dato a la decisión: construyendo soluciones de Business Intelligence con Power BI Pro",
+    description: "Fabric User Group ESP · En línea",
+    dateDetails: "26 dic 2026 – 5 ene 2027",
+    date: "2026-12-26",
+    href: "https://community.fabric.microsoft.com/group/FabricUserGroupESP",
+    theme: "speaker",
+  });
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   for (const event of upcomingEvents) {
     if (event.date) {
