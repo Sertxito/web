@@ -356,6 +356,14 @@ export const publications: readonly Publication[] = [
     image: "/images/publications/boost-design.png",
   },
   {
+    slug: "boost-cloud",
+    title: "Boost Cloud: arquitectura cloud con criterio, no por catálogo",
+    description: "Boost Cloud combina conocimiento cloud actualizado y contexto de proyecto para analizar arquitectura, seguridad, resiliencia, costes, operación e IaC en Azure y AWS.",
+    category: "Cloud · Azure · AWS · GitHub Copilot",
+    date: "2026-12-09",
+    image: "/images/publications/boost-cloud.png",
+  },
+  {
     slug: "boost-backend",
     title: "¡No hay front sin back! Boost Backend: especialistas para arrancar, revisar y evolucionar nuestros backends",
     description: "Boost Backend reúne especialistas y capacidades para arrancar, revisar y evolucionar backends con decisiones basadas en evidencias.",

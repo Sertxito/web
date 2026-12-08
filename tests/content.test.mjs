@@ -152,7 +152,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
   assert.ok(publications.length >= 5);
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
   assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
-  assert.deepEqual(publications[0], {
+  assert.deepEqual(publications.find(({ slug }) => slug === "boost-design"), {
     slug: "boost-design",
     title: "BoostDesign: del requisito funcional a una experiencia que alguien quiera usar",
     description: "BoostDesign conecta requisitos, UX, design systems y accesibilidad para crear experiencias coherentes y preparadas para evolucionar.",
@@ -160,7 +160,15 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     date: "2026-12-13",
     image: "/images/publications/boost-design.png",
   });
-  assert.deepEqual(publications[1], {
+  assert.deepEqual(publications.find(({ slug }) => slug === "boost-cloud"), {
+    slug: "boost-cloud",
+    title: "Boost Cloud: arquitectura cloud con criterio, no por catálogo",
+    description: "Boost Cloud combina conocimiento cloud actualizado y contexto de proyecto para analizar arquitectura, seguridad, resiliencia, costes, operación e IaC en Azure y AWS.",
+    category: "Cloud · Azure · AWS · GitHub Copilot",
+    date: "2026-12-09",
+    image: "/images/publications/boost-cloud.png",
+  });
+  assert.deepEqual(publications.find(({ slug }) => slug === "boost-backend"), {
     slug: "boost-backend",
     title: "¡No hay front sin back! Boost Backend: especialistas para arrancar, revisar y evolucionar nuestros backends",
     description: "Boost Backend reúne especialistas y capacidades para arrancar, revisar y evolucionar backends con decisiones basadas en evidencias.",
@@ -168,7 +176,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     date: "2026-12-05",
     image: "/images/publications/boost-backend.png",
   });
-  assert.deepEqual(publications[2], {
+  assert.deepEqual(publications.find(({ slug }) => slug === "boost-frontend"), {
     slug: "boost-frontend",
     title: "Boost Frontend: un equipo de especialistas frontend dentro de GitHub Copilot",
     description: "Boost Frontend reúne agentes, skills, prompts e instrucciones reutilizables para acelerar el desarrollo frontend con GitHub Copilot.",
@@ -176,7 +184,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     date: "2026-11-28",
     image: "/images/publications/boost-frontend.png",
   });
-  assert.deepEqual(publications[3], {
+  assert.deepEqual(publications.find(({ slug }) => slug === "architect-forensics-expert"), {
     slug: "architect-forensics-expert",
     title: "Antes de modernizar, toca entender",
     description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
@@ -215,18 +223,26 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
-  const boostDesignArticle = await readPublication(publications[0]);
+  const boostDesignArticle = await readPublication(publications.find(({ slug }) => slug === "boost-design"));
   assert.match(boostDesignArticle, /npx boost-uxdesign/);
   assert.match(boostDesignArticle, /npx github:Sertxito\/boost_design-UX-with-Intent/);
   assert.match(boostDesignArticle, /boost-design-functional-ux\.png/);
   assert.match(boostDesignArticle, /boost-design-system\.png/);
-  const boostBackendArticle = await readPublication(publications[1]);
+  const boostCloudPublication = publications.find(({ slug }) => slug === "boost-cloud");
+  assert.ok(boostCloudPublication);
+  const boostCloudArticle = await readPublication(boostCloudPublication);
+  assert.match(boostCloudArticle, /npx github:Sertxito\/boost_cloud/);
+  assert.match(boostCloudArticle, /npx boost-cloud --check/);
+  assert.match(boostCloudArticle, /boost-cloud-patrones\.png/);
+  assert.match(boostCloudArticle, /boost-cloud-proyecto\.png/);
+  assert.doesNotMatch(boostCloudArticle, /Se ha eliminado un vínculo potencialmente inseguro/);
+  const boostBackendArticle = await readPublication(publications.find(({ slug }) => slug === "boost-backend"));
   assert.match(boostBackendArticle, /npx github:Sertxito\/boost_backend/);
   assert.match(boostBackendArticle, /npx boost-backend/);
   assert.match(boostBackendArticle, /\]\(\/articulos\/boost-frontend\)/);
   assert.match(boostBackendArticle, /boost-backend-proyectos\.png/);
   assert.match(boostBackendArticle, /boost-backend-evidencias\.png/);
-  const boostFrontendArticle = await readPublication(publications[2]);
+  const boostFrontendArticle = await readPublication(publications.find(({ slug }) => slug === "boost-frontend"));
   assert.match(boostFrontendArticle, /npx github:Sertxito\/boost_frontend/);
   assert.match(boostFrontendArticle, /npx boost-frontend/);
   assert.match(boostFrontendArticle, /boost-frontend-recursos\.png/);
