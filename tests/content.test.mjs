@@ -298,7 +298,13 @@ test("la nueva sesión de agentes empresariales aparece primero", () => {
 test("los episodios recientes de Tech Riders Talks están ordenados por fecha", () => {
   const playlist = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
   assert.ok(playlist);
+  assert.equal(playlist.id, "PLBLphAcWtA7A");
   const existingEpisodes = [
+    {
+      id: "xAmFVOZAJfw",
+      title: "Las reglas no escritas del mundo laboral | A. Teobaldo.",
+      publishedAt: "2026-12-07",
+    },
     {
       id: "T9Ywov9oE14",
       title: "¿Qué buscan realmente en una entrevista Tech? | Alberto Cabedo",
