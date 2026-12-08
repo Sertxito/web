@@ -153,6 +153,14 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
   assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
   assert.deepEqual(publications[0], {
+    slug: "boost-design",
+    title: "BoostDesign: del requisito funcional a una experiencia que alguien quiera usar",
+    description: "BoostDesign conecta requisitos, UX, design systems y accesibilidad para crear experiencias coherentes y preparadas para evolucionar.",
+    category: "GitHub Copilot · UX/UI · Accesibilidad",
+    date: "2026-12-13",
+    image: "/images/publications/boost-design.png",
+  });
+  assert.deepEqual(publications[1], {
     slug: "boost-backend",
     title: "¡No hay front sin back! Boost Backend: especialistas para arrancar, revisar y evolucionar nuestros backends",
     description: "Boost Backend reúne especialistas y capacidades para arrancar, revisar y evolucionar backends con decisiones basadas en evidencias.",
@@ -160,7 +168,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     date: "2026-12-05",
     image: "/images/publications/boost-backend.png",
   });
-  assert.deepEqual(publications[1], {
+  assert.deepEqual(publications[2], {
     slug: "boost-frontend",
     title: "Boost Frontend: un equipo de especialistas frontend dentro de GitHub Copilot",
     description: "Boost Frontend reúne agentes, skills, prompts e instrucciones reutilizables para acelerar el desarrollo frontend con GitHub Copilot.",
@@ -168,7 +176,7 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
     date: "2026-11-28",
     image: "/images/publications/boost-frontend.png",
   });
-  assert.deepEqual(publications[2], {
+  assert.deepEqual(publications[3], {
     slug: "architect-forensics-expert",
     title: "Antes de modernizar, toca entender",
     description: "Architect Forensics Expert ayuda a reconstruir sistemas heredados, conectar evidencias y tomar decisiones de evolución con contexto.",
@@ -207,13 +215,18 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
-  const boostBackendArticle = await readPublication(publications[0]);
+  const boostDesignArticle = await readPublication(publications[0]);
+  assert.match(boostDesignArticle, /npx boost-uxdesign/);
+  assert.match(boostDesignArticle, /npx github:Sertxito\/boost_design-UX-with-Intent/);
+  assert.match(boostDesignArticle, /boost-design-functional-ux\.png/);
+  assert.match(boostDesignArticle, /boost-design-system\.png/);
+  const boostBackendArticle = await readPublication(publications[1]);
   assert.match(boostBackendArticle, /npx github:Sertxito\/boost_backend/);
   assert.match(boostBackendArticle, /npx boost-backend/);
   assert.match(boostBackendArticle, /\]\(\/articulos\/boost-frontend\)/);
   assert.match(boostBackendArticle, /boost-backend-proyectos\.png/);
   assert.match(boostBackendArticle, /boost-backend-evidencias\.png/);
-  const boostFrontendArticle = await readPublication(publications[1]);
+  const boostFrontendArticle = await readPublication(publications[2]);
   assert.match(boostFrontendArticle, /npx github:Sertxito\/boost_frontend/);
   assert.match(boostFrontendArticle, /npx boost-frontend/);
   assert.match(boostFrontendArticle, /boost-frontend-recursos\.png/);
