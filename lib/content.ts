@@ -336,6 +336,7 @@ export type Publication = {
 type UpcomingEventDetails = {
   title: string;
   description: string;
+  dateDetails?: string;
   href: string;
   theme: "organizer" | "speaker" | "youtube";
 };
@@ -443,9 +444,18 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
   },
   {
     title: "Encontré el experimento perfecto. ¿Y ahora qué?",
-    description: "Christmas Power Data Platform · En línea · 11–12 de diciembre de 2026.",
+    description: "Christmas Power Data Platform · En línea",
+    dateDetails: "11–12 dic 2026",
     date: "2026-12-11",
     href: "https://christmaspowerdataplatform.com/",
+    theme: "speaker",
+  },
+  {
+    title: "Del dato a la decisión: construyendo soluciones de Business Intelligence con Power BI Pro",
+    description: "Fabric User Group ESP · En línea",
+    dateDetails: "26 dic 2026 – 5 ene 2027",
+    date: "2026-12-26",
+    href: "https://community.fabric.microsoft.com/group/FabricUserGroupESP",
     theme: "speaker",
   },
 ];
