@@ -351,14 +351,16 @@ solicitud de despliegue, la ejecución falla sin ocultar el error. Si el push tu
 
    Usa la hora de Madrid con segundos y el offset correcto: `+01:00` en
    invierno o `+02:00` en verano. Las fechas inválidas o ambiguas se rechazan.
-2. Añade la etiqueta `merge-programado`. Para cancelar, retira la etiqueta
-   antes de la ejecución.
-3. El workflow revisa las PRs cada cinco minutos y nunca fusiona antes de la
-   hora. Comprueba que la PR no sea borrador, que la CI y el resto de checks
-   hayan terminado correctamente y que las revisiones y reglas de GitHub no
-   bloqueen el merge. La fusión exige el mismo SHA comprobado; no salta
-   protecciones. GitHub Actions puede retrasar o incluso omitir una ejecución;
-   el despliegue comienza después y tarda unos minutos.
+2. Añade la etiqueta `merge-programado`. En ese momento el workflow se activa y
+   duerme hasta la hora indicada, sin consultar nada mientras tanto. Para
+   cancelar, retira la etiqueta antes de la hora: el workflow la comprueba al
+   despertar y sale sin fusionar.
+3. Cuando llega la hora, el workflow comprueba que la PR no sea borrador, que la
+   CI y el resto de checks hayan terminado correctamente y que las revisiones y
+   reglas de GitHub no bloqueen el merge. La fusión exige el mismo SHA
+   comprobado; no salta protecciones. Si la hora queda a más de cinco horas, el
+   workflow se reprograma a sí mismo hasta llegar. El despliegue comienza
+   después y tarda unos minutos.
 4. Al procesar una PR, retira la etiqueta para evitar reintentos. Si algo no
    está listo, falla y deja un comentario en la PR; corrige el problema y
    vuelve a añadir la etiqueta con una fecha nueva. Si no puede retirar la
