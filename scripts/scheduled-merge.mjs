@@ -87,18 +87,46 @@ export async function processScheduledPullRequests({ list, inspect, removeLabel,
   if (failures.length) throw new Error(failures.join("\n"));
 }
 
+export async function waitForScheduledPullRequest({ number, inspect, sleep, now = Date.now, redispatch, run, maxWaitMs = 5 * 60 * 60 * 1000 }) {
+  for (;;) {
+    const pr = await inspect(number);
+    if (pr.state !== "OPEN" || !pr.labels.some((item) => item.name === label)) return;
+    let scheduled;
+    try {
+      scheduled = parseScheduledTime(pr.body);
+    } catch {
+      return run(pr);
+    }
+    const remaining = scheduled - now();
+    if (remaining <= 0) return run(pr);
+    if (remaining > maxWaitMs) {
+      await sleep(maxWaitMs);
+      return redispatch();
+    }
+    await sleep(remaining);
+  }
+}
+
 function gh(...args) {
   return execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await processScheduledPullRequests({
-    list: () => JSON.parse(gh("pr", "list", "--base", "main", "--state", "open", "--label", label, "--limit", "1000", "--json", "number,body")),
-    inspect: (number) => JSON.parse(gh("pr", "view", String(number), "--json", "body,state,baseRefName,isDraft,mergeStateStatus,reviewDecision,statusCheckRollup,headRefOid")),
-    removeLabel: (number) => gh("pr", "edit", String(number), "--remove-label", label),
-    merge: (number, sha) => gh("pr", "merge", String(number), "--merge", "--match-head-commit", sha),
+  const number = Number(process.env.PR_NUMBER);
+  const inspect = (target) => JSON.parse(gh("pr", "view", String(target), "--json", "body,state,labels,baseRefName,isDraft,mergeStateStatus,reviewDecision,statusCheckRollup,headRefOid"));
+  const options = {
+    inspect,
+    removeLabel: (target) => gh("pr", "edit", String(target), "--remove-label", label),
+    merge: (target, sha) => gh("pr", "merge", String(target), "--merge", "--match-head-commit", sha),
     deploy: () => gh("workflow", "run", "deploy.yml", "--ref", "main"),
-    comment: (number, message) => gh("pr", "comment", String(number), "--body", message),
+    comment: (target, message) => gh("pr", "comment", String(target), "--body", message),
+  };
+  await waitForScheduledPullRequest({
+    number,
+    inspect,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    redispatch: () => gh("workflow", "run", "scheduled-merge.yml", "--ref", "main", "-f", `pr_number=${number}`),
+    run: (pr) => processScheduledPullRequests({ ...options, list: () => [{ number, body: pr.body }] }),
   });
-  console.log("Comprobación de merges programados terminada.");
+  console.log("Comprobación del merge programado terminada.");
 }

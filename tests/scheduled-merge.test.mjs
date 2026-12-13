@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseScheduledTime, processScheduledPullRequests, readiness } from "../scripts/scheduled-merge.mjs";
+import { parseScheduledTime, processScheduledPullRequests, readiness, waitForScheduledPullRequest } from "../scripts/scheduled-merge.mjs";
 
 const winter = "Merge programado: 2026-12-07T14:05:00+01:00";
 const sha = "a".repeat(40);
@@ -89,4 +89,85 @@ test("notifica cuando el merge tuvo éxito pero no se pudo solicitar el desplieg
   const h = harness({ deployFails: true });
   await assert.rejects(processScheduledPullRequests(h.options), /merge se completó/);
   assert.match(h.calls.at(-1)[2], /Ejecuta Deploy manualmente/);
+});
+
+test("duerme hasta la hora programada en una sola espera y luego ejecuta", async () => {
+  let clock = Date.parse("2026-12-07T12:50:00Z");
+  const sleeps = [];
+  const runs = [];
+  await waitForScheduledPullRequest({
+    number: 42,
+    now: () => clock,
+    inspect: () => ({ state: "OPEN", labels: [{ name: "merge-programado" }], body: winter }),
+    sleep: async (ms) => { sleeps.push(ms); clock += ms; },
+    redispatch: () => assert.fail("no debe reprogramarse"),
+    run: (pr) => runs.push(pr.body),
+  });
+  assert.deepEqual(sleeps, [15 * 60 * 1000]);
+  assert.equal(clock, Date.parse("2026-12-07T13:05:00Z"));
+  assert.deepEqual(runs, [winter]);
+});
+
+test("si cambia la hora mientras duerme vuelve a dormir hasta la nueva", async () => {
+  let clock = Date.parse("2026-12-07T12:50:00Z");
+  let inspections = 0;
+  const sleeps = [];
+  const runs = [];
+  await waitForScheduledPullRequest({
+    number: 42,
+    now: () => clock,
+    inspect: () => (++inspections === 1
+      ? { state: "OPEN", labels: [{ name: "merge-programado" }], body: winter }
+      : { state: "OPEN", labels: [{ name: "merge-programado" }], body: "Merge programado: 2026-12-07T14:30:00+01:00" }),
+    sleep: async (ms) => { sleeps.push(ms); clock += ms; },
+    redispatch: () => assert.fail("no debe reprogramarse"),
+    run: (pr) => runs.push(pr.body),
+  });
+  assert.deepEqual(sleeps, [15 * 60 * 1000, 25 * 60 * 1000]);
+  assert.deepEqual(runs, ["Merge programado: 2026-12-07T14:30:00+01:00"]);
+});
+
+test("sale sin ejecutar si se cancela retirando la etiqueta", async () => {
+  let inspections = 0;
+  const runs = [];
+  await waitForScheduledPullRequest({
+    number: 42,
+    now: () => Date.parse("2026-12-07T13:00:00Z"),
+    inspect: () => (++inspections === 1
+      ? { state: "OPEN", labels: [{ name: "merge-programado" }], body: winter }
+      : { state: "OPEN", labels: [], body: winter }),
+    sleep: async () => {},
+    redispatch: () => assert.fail("no debe reprogramarse"),
+    run: () => runs.push("run"),
+  });
+  assert.equal(inspections, 2);
+  assert.deepEqual(runs, []);
+});
+
+test("si la hora queda lejos reprograma una ejecución nueva en lugar de esperar indefinidamente", async () => {
+  let clock = Date.parse("2026-12-07T13:00:00Z");
+  let redispatched = 0;
+  await waitForScheduledPullRequest({
+    number: 42,
+    now: () => clock,
+    maxWaitMs: 10 * 60 * 1000,
+    inspect: () => ({ state: "OPEN", labels: [{ name: "merge-programado" }], body: "Merge programado: 2026-12-13T10:00:00+01:00" }),
+    sleep: async (ms) => { clock += ms; },
+    redispatch: () => { redispatched += 1; },
+    run: () => assert.fail("no debe ejecutar antes de la hora"),
+  });
+  assert.equal(redispatched, 1);
+});
+
+test("una fecha inválida se entrega a la ejecución para que cancele y comente", async () => {
+  const runs = [];
+  await waitForScheduledPullRequest({
+    number: 42,
+    now: () => Date.parse("2026-12-07T13:00:00Z"),
+    inspect: () => ({ state: "OPEN", labels: [{ name: "merge-programado" }], body: "fecha incorrecta" }),
+    sleep: async () => assert.fail("no debe esperar"),
+    redispatch: () => assert.fail("no debe reprogramarse"),
+    run: (pr) => runs.push(pr.body),
+  });
+  assert.deepEqual(runs, ["fecha incorrecta"]);
 });
