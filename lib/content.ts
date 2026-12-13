@@ -348,6 +348,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
+    slug: "boost-design",
+    title: "BoostDesign: del requisito funcional a una experiencia que alguien quiera usar",
+    description: "BoostDesign conecta requisitos, UX, design systems y accesibilidad para crear experiencias coherentes y preparadas para evolucionar.",
+    category: "GitHub Copilot · UX/UI · Accesibilidad",
+    date: "2026-12-13",
+    image: "/images/publications/boost-design.png",
+  },
+  {
     slug: "boost-cloud",
     title: "Boost Cloud: arquitectura cloud con criterio, no por catálogo",
     description: "Boost Cloud combina conocimiento cloud actualizado y contexto de proyecto para analizar arquitectura, seguridad, resiliencia, costes, operación e IaC en Azure y AWS.",

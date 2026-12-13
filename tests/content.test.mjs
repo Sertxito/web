@@ -152,6 +152,14 @@ test("las publicaciones verificadas tienen portadas locales y están ordenadas p
   assert.ok(publications.length >= 5);
   assert.equal(new Set(publications.map(({ slug }) => slug)).size, publications.length);
   assert.deepEqual(publications.map(({ date }) => date), publications.map(({ date }) => date).toSorted().reverse());
+  assert.deepEqual(publications.find(({ slug }) => slug === "boost-design"), {
+    slug: "boost-design",
+    title: "BoostDesign: del requisito funcional a una experiencia que alguien quiera usar",
+    description: "BoostDesign conecta requisitos, UX, design systems y accesibilidad para crear experiencias coherentes y preparadas para evolucionar.",
+    category: "GitHub Copilot · UX/UI · Accesibilidad",
+    date: "2026-12-13",
+    image: "/images/publications/boost-design.png",
+  });
   assert.deepEqual(publications.find(({ slug }) => slug === "boost-cloud"), {
     slug: "boost-cloud",
     title: "Boost Cloud: arquitectura cloud con criterio, no por catálogo",
@@ -215,6 +223,11 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
+  const boostDesignArticle = await readPublication(publications.find(({ slug }) => slug === "boost-design"));
+  assert.match(boostDesignArticle, /npx boost-uxdesign/);
+  assert.match(boostDesignArticle, /npx github:Sertxito\/boost_design-UX-with-Intent/);
+  assert.match(boostDesignArticle, /boost-design-functional-ux\.png/);
+  assert.match(boostDesignArticle, /boost-design-system\.png/);
   const boostCloudPublication = publications.find(({ slug }) => slug === "boost-cloud");
   assert.ok(boostCloudPublication);
   const boostCloudArticle = await readPublication(boostCloudPublication);
