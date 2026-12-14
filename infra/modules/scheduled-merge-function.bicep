@@ -2,25 +2,23 @@ param location string
 param functionAppName string
 param planName string
 param storageAccountName string
+param deploymentContainerName string
+param blobEndpoint string
 param appInsightsConnectionString string
 param keyVaultUri string
 param repositoryOwner string
 param repositoryName string
 param tags object
 
-resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
-  name: storageAccountName
-}
-
-// Consumption plan: no idle cost. Durable timers wait in storage, not in a running instance.
+// Flex Consumption: scales to zero, no idle cost, and deploys from blob storage with managed identity.
 resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
   name: planName
   location: location
   tags: tags
   kind: 'functionapp'
   sku: {
-    name: 'Y1'
-    tier: 'Dynamic'
+    name: 'FC1'
+    tier: 'FlexConsumption'
   }
   properties: {
     reserved: true
@@ -38,22 +36,37 @@ resource functionApp 'Microsoft.Web/sites@2024-11-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    functionAppConfig: {
+      deployment: {
+        storage: {
+          type: 'blobContainer'
+          value: '${blobEndpoint}${deploymentContainerName}'
+          authentication: {
+            type: 'SystemAssignedIdentity'
+          }
+        }
+      }
+      runtime: {
+        name: 'node'
+        version: '24'
+      }
+      scaleAndConcurrency: {
+        maximumInstanceCount: 2
+        instanceMemoryMB: 512
+      }
+    }
     siteConfig: {
-      linuxFxVersion: 'NODE|24'
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
       appSettings: [
         {
-          name: 'FUNCTIONS_EXTENSION_VERSION'
-          value: '~4'
+          // Durable Functions state, read and written with the Function App identity (no keys).
+          name: 'AzureWebJobsStorage__accountName'
+          value: storageAccountName
         }
         {
-          name: 'FUNCTIONS_WORKER_RUNTIME'
-          value: 'node'
-        }
-        {
-          name: 'AzureWebJobsStorage'
-          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};EndpointSuffix=${environment().suffixes.storage};AccountKey=${storage.listKeys().keys[0].value}'
+          name: 'AzureWebJobsStorage__credential'
+          value: 'managedidentity'
         }
         {
           name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'

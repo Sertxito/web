@@ -21,6 +21,8 @@ param appInsightsName string = 'appi-sertxito-prod-a96f'
 param pipelineIdentityName string = 'id-sertxito-cicd-a96f'
 @description('Storage account for Durable Functions state (globally unique, lowercase)')
 param scheduledMergeStorageName string = 'stmergesertxitoa96f'
+@description('Deployment container of the scheduled merge Function App')
+param scheduledMergeDeploymentContainer string = 'app-package-scheduled-merge'
 @description('Key Vault holding the GitHub token and webhook secret')
 param keyVaultName string = 'kv-sertxito-merge-a96f'
 @description('Scheduled merge Function App name')
@@ -92,6 +94,7 @@ module storage './modules/storage.bicep' = {
   params: {
     location: location
     storageAccountName: scheduledMergeStorageName
+    deploymentContainerName: scheduledMergeDeploymentContainer
     tags: tags
   }
 }
@@ -112,11 +115,21 @@ module scheduledMergeFunction './modules/scheduled-merge-function.bicep' = {
     functionAppName: scheduledMergeFunctionName
     planName: scheduledMergePlanName
     storageAccountName: storage.outputs.storageAccountName
+    deploymentContainerName: scheduledMergeDeploymentContainer
+    blobEndpoint: storage.outputs.blobEndpoint
     appInsightsConnectionString: appInsights.outputs.connectionString
     keyVaultUri: keyVault.outputs.keyVaultUri
     repositoryOwner: 'Sertxito'
     repositoryName: 'web'
     tags: tags
+  }
+}
+
+module storageRoles './modules/storage-roles.bicep' = {
+  name: 'scheduled-merge-storage-roles'
+  params: {
+    storageAccountName: storage.outputs.storageAccountName
+    principalId: scheduledMergeFunction.outputs.principalId
   }
 }
 
