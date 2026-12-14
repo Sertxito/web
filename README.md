@@ -484,3 +484,8 @@ ya aprobadas:
 - [Configuración del pipeline y dominio](./.azure/pipeline-setup.md)
 - [Infraestructura Bicep](./infra/)
 - [Workflows](./.github/workflows/)
+
+## Licencia
+
+- El código se publica bajo la [licencia MIT](./LICENSE).
+- El contenido, la marca y el dominio no están cubiertos por esa licencia; ver [CONTENIDO.md](./CONTENIDO.md).
