@@ -150,11 +150,11 @@ infra/
   deploy.yml            Despliegue de la aplicación
   infra.yml             Validación y despliegue de infraestructura
   sync-tech-riders-talks.yml Sincronización semanal de la playlist
-  scheduled-merge.yml   Merge programado de PRs
 scripts/
   sync-tech-riders-talks.mjs Actualización de episodios
-  scheduled-merge.mjs   Validación y ejecución de merges programados
   setup-azure-auth-for-pipeline.ps1
+functions/
+  scheduled-merge/      Function App del merge programado (webhook, orquestación y merge)
 .azure/
   pipeline-setup.md     Procedimiento de bootstrap, OIDC y dominio
 ```
@@ -343,6 +343,10 @@ la solicitud de despliegue, ejecuta **Deploy** manualmente desde `main`.
 
 ### Merge programado de una PR
 
+El merge programado lo ejecuta una Azure Function (`functions/scheduled-merge`)
+con un durable timer: no consulta nada mientras espera y se dispara a la hora
+exacta. Recibe los eventos de la PR por un webhook del repositorio.
+
 1. Abre una PR hacia `main`, espera a que pase la CI y añade una línea
    independiente a su descripción, por ejemplo:
 
@@ -351,24 +355,34 @@ la solicitud de despliegue, ejecuta **Deploy** manualmente desde `main`.
    ```
 
    Usa la hora de Madrid con segundos y el offset correcto: `+01:00` en
-   invierno o `+02:00` en verano. Las fechas inválidas o ambiguas se rechazan.
-2. Añade la etiqueta `merge-programado`. En ese momento el workflow se activa y
-   duerme hasta la hora indicada, sin consultar nada mientras tanto. Para
-   cancelar, retira la etiqueta antes de la hora: el workflow la comprueba al
-   despertar y sale sin fusionar.
-3. Cuando llega la hora, el workflow comprueba que la PR no sea borrador, que la
-   CI y el resto de checks hayan terminado correctamente y que las revisiones y
-   reglas de GitHub no bloqueen el merge. La fusión exige el mismo SHA
-   comprobado; no salta protecciones. Si la hora queda a más de cinco horas, el
-   workflow se reprograma a sí mismo hasta llegar. El despliegue comienza
-   después y tarda unos minutos.
-4. Al procesar una PR, retira la etiqueta para evitar reintentos. Si algo no
-   está listo, falla y deja un comentario en la PR; corrige el problema y
-   vuelve a añadir la etiqueta con una fecha nueva. Si no puede retirar la
-   etiqueta, la ejecución falla y es necesario revisarla para evitar intentos
-   posteriores. Si el merge sucede pero no se puede solicitar el despliegue,
-   ejecuta **Deploy** manualmente. Los fallos quedan en GitHub Actions; las
-   notificaciones dependen de la configuración de GitHub.
+   invierno o `+02:00` en verano. Las fechas inválidas o ambiguas se rechazan
+   con un comentario en la PR.
+2. Añade la etiqueta `merge-programado`. El webhook arranca la orquestación de
+   esa PR. Si cambias la hora, vuelve a quitar y añadir la etiqueta.
+3. Quitar la etiqueta cancela la espera de inmediato. Si la PR se cierra antes
+   de la hora, la espera termina sin fusionar.
+4. A la hora programada la función vuelve a comprobar la PR: no es borrador, la
+   CI y el resto de checks están en verde, no hay conflictos y ninguna revisión
+   bloquea. Si no está lista, comenta el motivo y quita la etiqueta. Si está
+   lista, fusiona con el SHA revisado, así que no entra ningún commit nuevo, y
+   después solicita el despliegue con `deploy.yml`.
+5. Si falla el merge o la solicitud de despliegue, la función comenta el error en
+   la PR. Si el merge se completó pero el despliegue no, ejecuta **Deploy**
+   manualmente desde `main`. Los fallos quedan en Application Insights
+   (`func-sertxito-merge-a96f`).
+
+Infraestructura: el merge programado se despliega con su propio fichero, no con
+`main.bicep`, para no tocar la web:
+
+```powershell
+az deployment group create -g sertxito -f infra/scheduled-merge.bicep `
+  -p sessionId=<id> deployedBy="<nombre>" createdAt=<fecha ISO> environmentName=sertxito-prod-a96f
+```
+
+Los secretos `github-merge-token` y `github-webhook-secret` están en el Key
+Vault `kv-sertxito-merge-a96f`. El webhook del repositorio apunta a
+`https://func-sertxito-merge-a96f.azurewebsites.net/api/github-webhook` y
+envía solo eventos `pull_request`.
 
 ### Infraestructura
 
