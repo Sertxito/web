@@ -242,8 +242,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     );
     for (const video of playlist.videos.slice(5)) assert.ok(!pages.contenido.includes(video.id));
   }
-  assert.ok(pages.contenido.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
-  assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
+  const newestTalks = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
+  assert.ok(pages.contenido.includes(newestTalks.videos[0].title));
+  assert.ok(pages.contenido.includes(youtubeVideoUrl(newestTalks.videos[0].id, newestTalks.id).replaceAll("&", "&amp;")));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
   assert.equal(speakerCommunities.length, 11);
