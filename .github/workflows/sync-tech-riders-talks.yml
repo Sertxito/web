@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pull-requests: write
 
 concurrency:
   group: sync-tech-riders-talks
@@ -49,14 +50,23 @@ jobs:
           npm run typecheck
           npm test
           npm run build
-      - name: Commit and publish
+      - name: Commit, open pull request and merge
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          branch="sync/tech-riders-talks-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
           git add content/tech-riders-talks.json
           git commit -m "Update Tech Riders Talks videos"
-          git push origin HEAD:main
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Update Tech Riders Talks videos" --body "Sincronización automática de Tech Riders Talks."
+          # Los eventos creados con GITHUB_TOKEN no disparan CI, así que se lanza y se espera explícitamente.
+          gh workflow run ci.yml --ref "$branch"
+          sleep 15
+          ci_run=$(gh run list --workflow ci.yml --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run watch "$ci_run" --exit-status
+          gh pr merge "$branch" --merge --match-head-commit "$(git rev-parse HEAD)"
           gh workflow run deploy.yml --ref main
