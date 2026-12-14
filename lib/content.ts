@@ -204,6 +204,10 @@ export function youtubeVideoUrl(videoId: string, playlistId: string) {
   return new URL(`/watch?v=${videoId}&list=${playlistId}`, "https://www.youtube.com").toString();
 }
 
+export function youtubeThumbnailUrl(videoId: string) {
+  return new URL(`/vi/${videoId}/hqdefault.jpg`, "https://i.ytimg.com").toString();
+}
+
 export const community = {
   role: "Staff Lead",
   summary: "Tech Riders conecta a quienes trabajan o empiezan en tecnología para aprender haciendo, compartir experiencia y abrir oportunidades de crecimiento. Como Staff Lead, convierto esa misión en formación, mentoría e iniciativas para la comunidad.",

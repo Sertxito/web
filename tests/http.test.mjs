@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms, youtubeVideoUrl } from "../lib/content.ts";
+import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms, youtubeThumbnailUrl, youtubeVideoUrl } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -208,9 +208,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.ok(pages.sesiones.includes(`href="${href}"`));
     assert.ok(pages.sesiones.includes(video.title));
     assert.ok(!pages.contenido.includes(video.id));
-    const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
-    assert.equal(thumbnail.status, 200);
-    assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
+    assert.ok(pages.sesiones.includes(youtubeThumbnailUrl(video.id)));
   }
   assert.equal(
     [...pages.sesiones.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${sessionsPlaylist.id}"`, "g"))].length,
@@ -236,9 +234,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.ok(pages.contenido.includes(`href="https://www.youtube.com/playlist?list=${playlist.id}"`));
     for (const video of playlist.videos.slice(0, 5)) {
       assert.ok(pages.contenido.includes(video.title.replaceAll("&", "&amp;")) || pages.contenido.includes(video.title));
-      const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
-      assert.equal(thumbnail.status, 200);
-      assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
+      assert.ok(pages.contenido.includes(youtubeThumbnailUrl(video.id)));
     }
     assert.equal(
       [...pages.contenido.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${playlist.id}"`, "g"))].length,
@@ -348,7 +344,7 @@ test("las últimas publicaciones incluyen artículos, episodios y sesiones orden
       videos.filter(({ publishedAt }) => publishedAt).map((video) => ({
         title: video.title,
         date: video.announcedAt ?? video.publishedAt,
-        image: `/images/videos/${video.id}.jpg`,
+        image: youtubeThumbnailUrl(video.id),
         href: youtubeVideoUrl(video.id, id),
       })),
     ),
@@ -369,7 +365,7 @@ test("las últimas publicaciones incluyen artículos, episodios y sesiones orden
     assert.ok(plainText(row).includes(publication.title), publication.title);
     assert.ok(row.includes(`href="${publication.href.replaceAll("&", "&amp;")}"`), publication.href);
     assert.ok(row.includes(`dateTime="${publication.date}"`), publication.date);
-    assert.ok(row.includes(encodeURIComponent(publication.image)), publication.image);
+    assert.ok(row.includes(publication.image.startsWith("https://") ? publication.image : encodeURIComponent(publication.image)), publication.image);
     const cover = await fetch(new URL(publication.image, base));
     assert.equal(cover.status, 200);
     assert.match(cover.headers.get("content-type"), /^image\/(?:png|jpeg)$/);

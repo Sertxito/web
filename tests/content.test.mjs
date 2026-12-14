@@ -400,7 +400,7 @@ test("las páginas permanecen en el servidor, sin recursos ni scripts externos",
     const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /next\/font\/google|<iframe\b/);
     if (!["video-playlist.tsx", "layout.tsx"].includes(file)) assert.doesNotMatch(source, /https?:\/\//);
-    if (file === "video-playlist.tsx") assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
+    if (file === "video-playlist.tsx") assert.match(source, /youtubeThumbnailUrl\(video\.id\)/);
     if (!["animated-metric.tsx", "content-carousel.tsx", "sticky-header.tsx", "main-navigation.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);

@@ -70,7 +70,7 @@ flowchart LR
   `lib/publications.ts` lee el archivo asociado al slug; la ruta
   `app/articulos/[slug]/page.tsx` construye las páginas conocidas durante el
   build.
-- **`public/`** contiene imágenes, logotipos, miniaturas y otros recursos
+- **`public/`** contiene imágenes, logotipos y otros recursos
   estáticos. No se descargan imágenes de un CMS ni de una API en tiempo de
   ejecución.
 - **`infra/`** declara en Bicep App Service, el plan, Application Insights,
@@ -136,7 +136,7 @@ content/
   publications/         Cuerpo Markdown de los artículos
   tech-riders-talks.json Episodios de la playlist
 public/
-  images/               Marca, contenido, eventos y miniaturas locales
+  images/               Marca, contenido y eventos
 tests/
   content.test.mjs      Pruebas de datos y contratos de contenido
   http.test.mjs         Pruebas HTTP contra el servidor local
@@ -152,7 +152,7 @@ infra/
   sync-tech-riders-talks.yml Sincronización semanal de la playlist
   scheduled-merge.yml   Merge programado de PRs
 scripts/
-  sync-tech-riders-talks.mjs Actualización de episodios y miniaturas
+  sync-tech-riders-talks.mjs Actualización de episodios
   scheduled-merge.mjs   Validación y ejecución de merges programados
   setup-azure-auth-for-pipeline.ps1
 .azure/
@@ -330,13 +330,13 @@ bot.
 El script lee las páginas públicas de YouTube y comprueba los primeros tres
 vídeos de la playlist, que debe mantenerse ordenada con los más recientes
 primero. Añade los nuevos desde la fecha del último episodio catalogado,
-conserva los anteriores y descarga sus miniaturas. Así aparecen
+conserva los anteriores. Las miniaturas se enlazan directamente desde YouTube,
+sin copiarlas al repo. Así aparecen
 en la playlist de `/contenido` y, según su fecha, en «Últimas publicaciones».
 Si no hay novedades no crea commit ni despliega. Antes de hacer push ejecuta
 lint, tipos, pruebas y build; después solicita el workflow de despliegue, que
 ejecuta su propia CI. YouTube puede cambiar el formato de sus páginas o bloquear
-el acceso automatizado: en ese caso, o si falla una miniatura, el push o la
-solicitud de despliegue, la ejecución falla sin ocultar el error. Si el push tuvo
+el acceso automatizado: en ese caso la ejecución falla sin ocultar el error. Si el push tuvo
 éxito pero falló la solicitud de despliegue, ejecuta **Deploy** manualmente desde
 `main`.
 

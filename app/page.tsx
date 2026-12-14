@@ -12,6 +12,7 @@ import {
   publications,
   upcomingEvents,
   videoPlaylists,
+  youtubeThumbnailUrl,
   youtubeVideoUrl,
 } from "@/lib/content";
 
@@ -24,7 +25,7 @@ const videoPublications = videoPlaylists.flatMap((playlist) => {
       title: video.title,
       category,
       date: video.announcedAt ?? video.publishedAt,
-      image: `/images/videos/${video.id}.jpg`,
+      image: youtubeThumbnailUrl(video.id),
       href: youtubeVideoUrl(video.id, playlist.id),
       external: true,
     }];
@@ -118,7 +119,7 @@ export default function Home() {
               <ul className="publication-list">{latestPublications.map((publication) => (
                 <li key={publication.href}>
                   <Link className="publication-row" href={publication.href} target={publication.external ? "_blank" : undefined} rel={publication.external ? "noopener noreferrer" : undefined}>
-                    <span className="publication-thumbnail"><Image src={publication.image} alt="" fill sizes="64px" /></span>
+                    <span className="publication-thumbnail"><Image src={publication.image} alt="" fill sizes="64px" unoptimized={publication.external} /></span>
                     <div className="publication-copy"><h3>{publication.title}</h3><p>{publication.category}</p></div>
                     <time dateTime={publication.date}>{new Date(publication.date).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
                   </Link>
