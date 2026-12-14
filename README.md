@@ -323,9 +323,9 @@ ejecutar manualmente desde `main`. GitHub Actions puede iniciar una ejecución
 programada con retraso.
 
 No necesita clave ni API. El workflow debe estar en la rama predeterminada;
-su token necesita permisos de escritura de contenido y Actions, y la
-configuración y las reglas de protección de `main` deben permitir el push del
-bot.
+su token necesita permisos de escritura de contenido, PR y Actions, y la
+configuración de Actions debe permitir que el bot cree pull requests. `main` no
+admite push directo, así que el bot publica por PR.
 
 El script lee las páginas públicas de YouTube y comprueba los primeros tres
 vídeos de la playlist, que debe mantenerse ordenada con los más recientes
@@ -333,12 +333,13 @@ primero. Añade los nuevos desde la fecha del último episodio catalogado,
 conserva los anteriores. Las miniaturas se enlazan directamente desde YouTube,
 sin copiarlas al repo. Así aparecen
 en la playlist de `/contenido` y, según su fecha, en «Últimas publicaciones».
-Si no hay novedades no crea commit ni despliega. Antes de hacer push ejecuta
-lint, tipos, pruebas y build; después solicita el workflow de despliegue, que
-ejecuta su propia CI. YouTube puede cambiar el formato de sus páginas o bloquear
-el acceso automatizado: en ese caso la ejecución falla sin ocultar el error. Si el push tuvo
-éxito pero falló la solicitud de despliegue, ejecuta **Deploy** manualmente desde
-`main`.
+Si no hay novedades no crea rama ni PR ni despliega. Si hay cambios, crea una
+rama `sync/tech-riders-talks-<run>`, abre una PR, ejecuta lint, tipos, pruebas
+y build, espera a la CI y mergea con el SHA revisado; después solicita el
+workflow de despliegue. YouTube puede cambiar el formato de sus páginas o bloquear
+el acceso automatizado: en ese caso la ejecución falla sin ocultar el error. Si la
+PR se creó pero no se mergeó, revísala en GitHub; si el merge tuvo éxito pero falló
+la solicitud de despliegue, ejecuta **Deploy** manualmente desde `main`.
 
 ### Merge programado de una PR
 
