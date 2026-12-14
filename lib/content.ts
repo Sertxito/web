@@ -157,9 +157,16 @@ export const projects = [
     description: "Tres demos de búsqueda con .NET y Azure AI Search: API REST, herramienta MCP para Postman y una integración con Copilot Studio, cuyo uso depende de las políticas DLP del entorno.",
     href: "https://github.com/Sertxito/microsoft-live",
   },
+  {
+    title: "Science Activity Agent",
+    category: "Demo",
+    description: "Generación de actividades científicas a partir de un catálogo revisado, con un agente de Microsoft Agent Framework, Azure AI Search, Azure OpenAI y observabilidad con OpenTelemetry en Aspire. Es una demo técnica.",
+    href: "https://github.com/Sertxito/christmas-power-data-platform-2026",
+  },
 ] as const;
 
 export const talks = [
+  { title: "Encontré el experimento perfecto. ¿Y ahora qué?", description: "Un agente reutiliza un catálogo científico indexado en Azure AI Search para preparar propuestas de actividad, con trazas en tiempo real en OpenTelemetry y Aspire Dashboard.", href: "https://sessionize.com/s/sertxito/encontre-el-experimento-perfecto.-y-ahora-que/194660" },
   { title: "Integrando agentes en sistemas empresariales", description: "Demo en directo: agentes consultan sistemas existentes y se integran en procesos de negocio, con patrones y decisiones de arquitectura.", href: "https://sessionize.com/s/sertxito/integrando-agentes-en-sistemas-empresariales/193351" },
   { title: "Tu API ya no la van a consumir personas", description: "Evolución de una API ASP.NET Core para agentes: diseño, contratos, seguridad, observabilidad y el papel de MCP.", href: "https://sessionize.com/s/sertxito/tu-api-ya-no-la-van-a-consumir-personas/190463" },
   { title: "RAGs y agentes sin arruinarte", description: "Cuándo elegir una solución sencilla, RAG o agentes, equilibrando valor, coste, latencia y mantenimiento.", href: "https://sessionize.com/s/sertxito/rags-y-agentes-sin-arruinarte/176684" },
@@ -202,6 +209,10 @@ export const videoPlaylists: readonly VideoPlaylist[] = [
 
 export function youtubeVideoUrl(videoId: string, playlistId: string) {
   return new URL(`/watch?v=${videoId}&list=${playlistId}`, "https://www.youtube.com").toString();
+}
+
+export function youtubeThumbnailUrl(videoId: string) {
+  return new URL(`/vi/${videoId}/hqdefault.jpg`, "https://i.ytimg.com").toString();
 }
 
 export const community = {
@@ -449,14 +460,6 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     dateLabel: "Próximamente",
     href: "https://www.youtube.com/@sertxito",
     theme: "youtube",
-  },
-  {
-    title: "Encontré el experimento perfecto. ¿Y ahora qué?",
-    description: "Christmas Power Data Platform · En línea",
-    dateDetails: "11–12 dic 2026",
-    date: "2026-12-11",
-    href: "https://christmaspowerdataplatform.com/",
-    theme: "speaker",
   },
   {
     title: "Del dato a la decisión: construyendo soluciones de Business Intelligence con Power BI Pro",

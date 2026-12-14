@@ -1,27 +1,22 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, sep } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { syncTalks } from "../scripts/sync-tech-riders-talks.mjs";
 
 const existing = [{ id: "aaaaaaaaaaa", title: "Existing", publishedAt: "2026-11-30" }];
-const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
 const ids = { latest: "bbbbbbbbbbb", sameDay: "ccccccccccc", older: "ddddddddddd" };
 const playlistId = "test-playlist";
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), "talks-sync-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const images = join(root, "images");
-  await mkdir(images);
   const dataPath = join(root, "talks.json");
   await writeFile(dataPath, JSON.stringify(existing));
   return {
     playlistId,
     dataPath,
-    imagesPath: pathToFileURL(`${images}${sep}`),
     now: new Date("2026-12-07T14:05:00Z"),
   };
 }
@@ -58,7 +53,6 @@ test("sincroniza los tres primeros vídeos públicos sin duplicar ni consultar v
   const fetchImpl = async (input) => {
     const url = new URL(input);
     requested.push(url);
-    if (url.hostname === "i.ytimg.com") return new Response(jpeg);
     if (url.pathname === "/playlist") return playlistPage([ids.latest, ids.sameDay, existing[0].id, ids.older]);
     const id = url.searchParams.get("v");
     if (id === ids.latest) return videoPage(id, "New", "2026-12-07T13:00:00Z");
@@ -71,23 +65,8 @@ test("sincroniza los tres primeros vídeos públicos sin duplicar ni consultar v
     { id: ids.sameDay, title: "Same day", publishedAt: "2026-11-30" },
     ...existing,
   ]);
-  assert.deepEqual(await readFile(new URL(`${ids.latest}.jpg`, options.imagesPath)), jpeg);
-  assert.deepEqual(await readFile(new URL(`${ids.sameDay}.jpg`, options.imagesPath)), jpeg);
   assert.equal(requested.filter((url) => url.pathname === "/watch").length, 2);
   assert.equal(await syncTalks({ ...options, fetchImpl }), 0);
-});
-
-test("no modifica datos ni imágenes cuando falla la descarga de una miniatura", async (t) => {
-  const options = await fixture(t);
-  const fetchImpl = async (input) => {
-    const url = new URL(input);
-    if (url.hostname === "i.ytimg.com") return new Response("not a jpeg");
-    if (url.pathname === "/playlist") return playlistPage([ids.latest]);
-    return videoPage(ids.latest, "New", "2026-12-07T13:00:00Z");
-  };
-  await assert.rejects(syncTalks({ ...options, fetchImpl }), /Invalid JPEG/);
-  assert.deepEqual(JSON.parse(await readFile(options.dataPath, "utf8")), existing);
-  await assert.rejects(readFile(new URL(`${ids.latest}.jpg`, options.imagesPath)), { code: "ENOENT" });
 });
 
 test("notifica páginas bloqueadas o formatos inesperados sin cambiar el catálogo", async (t) => {

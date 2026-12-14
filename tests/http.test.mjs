@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms, youtubeVideoUrl } from "../lib/content.ts";
+import { channels, community, credentials, speakerCommunities, impactMetrics, navigation, placeholders, profile, projects, publications, talks, upcomingEvents, videoPlaylists, volunteeringPrograms, youtubeThumbnailUrl, youtubeVideoUrl } from "../lib/content.ts";
 import { readPublication } from "../lib/publications.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -208,9 +208,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.ok(pages.sesiones.includes(`href="${href}"`));
     assert.ok(pages.sesiones.includes(video.title));
     assert.ok(!pages.contenido.includes(video.id));
-    const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
-    assert.equal(thumbnail.status, 200);
-    assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
+    assert.ok(pages.sesiones.includes(youtubeThumbnailUrl(video.id)));
   }
   assert.equal(
     [...pages.sesiones.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${sessionsPlaylist.id}"`, "g"))].length,
@@ -236,9 +234,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     assert.ok(pages.contenido.includes(`href="https://www.youtube.com/playlist?list=${playlist.id}"`));
     for (const video of playlist.videos.slice(0, 5)) {
       assert.ok(pages.contenido.includes(video.title.replaceAll("&", "&amp;")) || pages.contenido.includes(video.title));
-      const thumbnail = await fetch(new URL(`/images/videos/${video.id}.jpg`, base));
-      assert.equal(thumbnail.status, 200);
-      assert.match(thumbnail.headers.get("content-type"), /image\/jpeg/);
+      assert.ok(pages.contenido.includes(youtubeThumbnailUrl(video.id)));
     }
     assert.equal(
       [...pages.contenido.matchAll(new RegExp(`href="https://www\\.youtube\\.com/watch\\?v=[^"]*&amp;list=${playlist.id}"`, "g"))].length,
@@ -246,8 +242,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     );
     for (const video of playlist.videos.slice(5)) assert.ok(!pages.contenido.includes(video.id));
   }
-  assert.ok(pages.contenido.includes("Nueva temporada, nuevas voces y las mismas ganas de liarla | Tech Riders Talks"));
-  assert.ok(pages.contenido.includes('href="https://www.youtube.com/watch?v=5J9JZKrNXyI&amp;list=PLBLphAcWtA7A"'));
+  const newestTalks = videoPlaylists.find(({ title }) => title === "Tech Riders Talks");
+  assert.ok(pages.contenido.includes(newestTalks.videos[0].title));
+  assert.ok(pages.contenido.includes(youtubeVideoUrl(newestTalks.videos[0].id, newestTalks.id).replaceAll("&", "&amp;")));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
   assert.equal(speakerCommunities.length, 11);
@@ -348,7 +345,7 @@ test("las últimas publicaciones incluyen artículos, episodios y sesiones orden
       videos.filter(({ publishedAt }) => publishedAt).map((video) => ({
         title: video.title,
         date: video.announcedAt ?? video.publishedAt,
-        image: `/images/videos/${video.id}.jpg`,
+        image: youtubeThumbnailUrl(video.id),
         href: youtubeVideoUrl(video.id, id),
       })),
     ),
@@ -369,7 +366,7 @@ test("las últimas publicaciones incluyen artículos, episodios y sesiones orden
     assert.ok(plainText(row).includes(publication.title), publication.title);
     assert.ok(row.includes(`href="${publication.href.replaceAll("&", "&amp;")}"`), publication.href);
     assert.ok(row.includes(`dateTime="${publication.date}"`), publication.date);
-    assert.ok(row.includes(encodeURIComponent(publication.image)), publication.image);
+    assert.ok(row.includes(publication.image.startsWith("https://") ? publication.image : encodeURIComponent(publication.image)), publication.image);
     const cover = await fetch(new URL(publication.image, base));
     assert.equal(cover.status, 200);
     assert.match(cover.headers.get("content-type"), /^image\/(?:png|jpeg)$/);

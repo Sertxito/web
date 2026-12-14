@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import { videoPlaylists, youtubeVideoUrl } from "@/lib/content";
+import { videoPlaylists, youtubeThumbnailUrl, youtubeVideoUrl } from "@/lib/content";
 import { ContentCarousel } from "./content-carousel";
 
 export function VideoPlaylist({
@@ -23,7 +23,7 @@ export function VideoPlaylist({
         {playlist.videos.length ? <ContentCarousel title={playlist.title}>{playlist.videos.slice(0, 5).map((video) => (
           <li key={video.id}><a className="archive-card panel" href={youtubeVideoUrl(video.id, playlist.id)} target="_blank" rel="noopener noreferrer">
             <div className="archive-cover">
-              <Image src={`/images/videos/${video.id}.jpg`} alt="" fill sizes="(max-width: 760px) 85vw, 380px" />
+              <Image src={youtubeThumbnailUrl(video.id)} alt="" fill sizes="(max-width: 760px) 85vw, 380px" unoptimized />
             </div>
             <div className="archive-copy"><p className="article-eyebrow">{playlist.title}</p><h3>{video.title}</h3><span className="archive-read">Ver en YouTube</span></div>
           </a></li>

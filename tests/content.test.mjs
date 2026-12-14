@@ -276,14 +276,10 @@ test("la agenda ordena las fechas confirmadas y enlaza a inscripciones, webs ofi
   assert.deepEqual(upcomingEvents.map(({ date, dateLabel, href }) => [date ?? dateLabel, href]), [
     ["Próximamente", "https://www.youtube.com/@sertxito"],
     ["Próximamente", "https://www.youtube.com/@sertxito"],
-    ["2026-12-11", "https://christmaspowerdataplatform.com/"],
     ["2026-12-26", "https://community.fabric.microsoft.com/group/FabricUserGroupESP"],
   ]);
-  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "speaker", "speaker"]);
-  assert.equal(upcomingEvents[2].title, "Encontré el experimento perfecto. ¿Y ahora qué?");
-  assert.equal(upcomingEvents[2].description, "Christmas Power Data Platform · En línea");
-  assert.equal(upcomingEvents[2].dateDetails, "11–12 dic 2026");
-  assert.deepEqual(upcomingEvents[3], {
+  assert.deepEqual(upcomingEvents.map(({ theme }) => theme), ["youtube", "youtube", "speaker"]);
+  assert.deepEqual(upcomingEvents[2], {
     title: "Del dato a la decisión: construyendo soluciones de Business Intelligence con Power BI Pro",
     description: "Fabric User Group ESP · En línea",
     dateDetails: "26 dic 2026 – 5 ene 2027",
@@ -400,7 +396,7 @@ test("las páginas permanecen en el servidor, sin recursos ni scripts externos",
     const source = readFileSync(new URL(`../app/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /next\/font\/google|<iframe\b/);
     if (!["video-playlist.tsx", "layout.tsx"].includes(file)) assert.doesNotMatch(source, /https?:\/\//);
-    if (file === "video-playlist.tsx") assert.match(source, /\/images\/videos\/\$\{video\.id\}\.jpg/);
+    if (file === "video-playlist.tsx") assert.match(source, /youtubeThumbnailUrl\(video\.id\)/);
     if (!["animated-metric.tsx", "content-carousel.tsx", "sticky-header.tsx", "main-navigation.tsx"].includes(file)) assert.doesNotMatch(source, /["']use client["']/);
   }
   assert.match(layout, /<html lang="es">/);
@@ -413,7 +409,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(profile.contactUrl, channels.find(({ name }) => name === "LinkedIn").url);
   assert.match(profile.role, /Avanade/);
   assert.equal(profile.biography.length, 11);
-  assert.equal(projects.length, 12);
+  assert.equal(projects.length, 13);
   const forensics = projects.find(({ href }) => href === "https://github.com/Sertxito/boost_architect-forensics-expert");
   assert.ok(forensics);
   assert.equal(forensics.title, "Architect Forensics Expert");
@@ -422,10 +418,11 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
   assert.ok(projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
   assert.ok(projects.some(({ title, href }) => title === "Microsoft Live: búsqueda de tutoriales" && href.endsWith("/microsoft-live")));
+  assert.ok(projects.some(({ title, href }) => title === "Science Activity Agent" && href.endsWith("/christmas-power-data-platform-2026")));
   assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
-  assert.equal(projects.filter(({ category }) => category === "Demo").length, 2);
+  assert.equal(projects.filter(({ category }) => category === "Demo").length, 3);
   assert.ok(projects.every(({ category }) => !category.startsWith("Demo ")));
-  assert.equal(talks.length, 10);
+  assert.equal(talks.length, 11);
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
   assert.equal(speakerCommunities.find(({ title }) => title === "SQL Server en Español")?.href, "https://www.youtube.com/@SQLServerEspanol");
   assert.equal(speakerCommunities.find(({ title }) => title === "Christmas Power Data Platform")?.href, "https://christmaspowerdataplatform.com/");

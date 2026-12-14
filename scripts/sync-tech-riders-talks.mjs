@@ -95,7 +95,7 @@ function videoMetadata(html, id, now) {
   return { id, title: video.title, publishedAt: new Date(timestamp).toISOString().slice(0, 10), timestamp };
 }
 
-export async function syncTalks({ playlistId, dataPath, imagesPath, fetchImpl = fetch, now = new Date() }) {
+export async function syncTalks({ playlistId, dataPath, fetchImpl = fetch, now = new Date() }) {
   const existing = JSON.parse(await readFile(dataPath, "utf8"));
   if (!Array.isArray(existing) || !existing.length || existing.some((video) =>
     !videoIdPattern.test(video.id) || typeof video.title !== "string" ||
@@ -119,16 +119,6 @@ export async function syncTalks({ playlistId, dataPath, imagesPath, fetchImpl = 
   additions.sort((a, b) => b.timestamp - a.timestamp || a.id.localeCompare(b.id));
   if (!additions.length) return 0;
 
-  const thumbnails = await Promise.all(additions.map(async ({ id }) => {
-    const response = await fetchImpl(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-    if (!response.ok) throw new Error(`Thumbnail for ${id} failed with HTTP ${response.status}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
-      throw new Error(`Invalid JPEG thumbnail for ${id}`);
-    }
-    return { id, bytes };
-  }));
-  for (const { id, bytes } of thumbnails) await writeFile(new URL(`${id}.jpg`, imagesPath), bytes);
   const newVideos = additions.map(({ id, title, publishedAt }) => ({ id, title, publishedAt }));
   await writeFile(dataPath, `${JSON.stringify([...newVideos, ...existing], null, 2)}\n`);
   return newVideos.length;
@@ -140,7 +130,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const added = await syncTalks({
     playlistId: playlist.id,
     dataPath: new URL("../content/tech-riders-talks.json", import.meta.url),
-    imagesPath: new URL("../public/images/videos/", import.meta.url),
   });
   console.log(`Tech Riders Talks: ${added} new video(s).`);
 }
