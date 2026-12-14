@@ -7,6 +7,9 @@ resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' 
   name: identityName
   location: location
   tags: tags
+  properties: {
+    isolationScope: 'None'
+  }
 }
 
 resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30' = {

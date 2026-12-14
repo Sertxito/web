@@ -16,13 +16,6 @@ resource appService 'Microsoft.Web/sites@2026-08-01' = {
     serverFarmId: appServicePlanId
     httpsOnly: true
     siteConfig: {
-      linuxFxVersion: 'NODE|24-lts'
-      appCommandLine: 'node server.js'
-      minTlsVersion: '1.2'
-      ftpsState: 'Disabled'
-      alwaysOn: true
-      http20Enabled: true
-      healthCheckPath: '/'
       appSettings: [
         {
           name: 'SCM_DO_BUILD_DURING_DEPLOYMENT'
@@ -54,6 +47,24 @@ resource appService 'Microsoft.Web/sites@2026-08-01' = {
         }
       ]
     }
+  }
+}
+
+// Runtime settings live in sites/config/web; declaring them here keeps what-if in sync with production.
+resource siteConfigWeb 'Microsoft.Web/sites/config@2026-08-01' = {
+  parent: appService
+  name: 'web'
+  properties: {
+    linuxFxVersion: 'NODE|24-lts'
+    appCommandLine: 'node server.js'
+    minTlsVersion: '1.2'
+    ftpsState: 'Disabled'
+    alwaysOn: true
+    http20Enabled: true
+    healthCheckPath: '/'
+    scmType: 'None'
+    localMySqlEnabled: false
+    netFrameworkVersion: 'v4.0'
   }
 }
 
