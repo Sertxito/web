@@ -368,8 +368,10 @@ exacta. Recibe los eventos de la PR por un webhook del repositorio.
    después solicita el despliegue con `deploy.yml`.
 5. Si falla el merge o la solicitud de despliegue, la función comenta el error en
    la PR. Si el merge se completó pero el despliegue no, ejecuta **Deploy**
-   manualmente desde `main`. Los fallos quedan en Application Insights
-   (`func-sertxito-merge-a96f`).
+   manualmente desde `main`. Cada fallo queda como comentario en la PR. Las
+   trazas de ejecución llegan a `appi-sertxito-prod-a96f`, filtrando por el rol
+   `func-sertxito-merge-a96f`, y el estado de cada orquestación (`merge-pr-<n>`)
+   se consulta en la API de Durable de la Function App.
 
 Infraestructura: el merge programado se despliega con su propio fichero, no con
 `main.bicep`, para no tocar la web:
