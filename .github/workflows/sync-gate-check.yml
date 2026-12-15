@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Open a PR with GITHUB_TOKEN, run CI by dispatch and read the merge state
+      - name: Open a PR with SYNC_TOKEN, wait for checks and read the merge state
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           branch="sync/gate-check-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
@@ -27,21 +27,9 @@ jobs:
           git commit --allow-empty -m "Gate check"
           git push origin "$branch"
           pr=$(gh pr create --base main --head "$branch" --title "Gate check" --body "Comprobación automática; se cierra sin fusionar." | grep -o '[0-9]*$')
-          gh workflow run ci.yml --ref "$branch"
-          ci_run=""
-          for attempt in $(seq 1 24); do
-            ci_run=$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$ci_run" ] && break
-            sleep 5
-          done
-          ci_result=""
-          [ -n "$ci_run" ] && gh run watch "$ci_run" --exit-status && ci_result=success || ci_result=failure
-          state=UNKNOWN
-          for attempt in $(seq 1 12); do
-            state=$(gh pr view "$pr" --json mergeStateStatus --jq .mergeStateStatus)
-            [ "$state" != "UNKNOWN" ] && break
-            sleep 5
-          done
-          echo "CI por dispatch: $ci_result | mergeStateStatus: $state"
+          sleep 20
+          if gh pr checks "$pr" --watch --interval 20; then checks_ok=true; else checks_ok=false; fi
+          state=$(gh pr view "$pr" --json mergeStateStatus --jq .mergeStateStatus)
+          echo "checks_ok=$checks_ok | mergeStateStatus=$state"
           gh pr close "$pr" --delete-branch --comment "Comprobación completada."
-          [ "$ci_result" = "success" ] && [ "$state" = "CLEAN" ]
+          [ "$checks_ok" = "true" ] && [ "$state" = "CLEAN" ]
