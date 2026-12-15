@@ -146,7 +146,7 @@ export const projects = [
     href: "https://github.com/Sertxito/spec-kit-extension-rag-azure-builder",
   },
   {
-    title: "Tu API ya no la van a consumir personas",
+    title: "NetCoreConf 2026: Tu API ya no la van a consumir personas",
     category: "Demo",
     description: "Demos de Netcoreconf 2026 que comparan una API REST y herramientas MCP con Copilot; ambas comparten casos de uso y SQLite, con observabilidad en Aspire.",
     href: "https://github.com/Sertxito/netcoreconf2026",
@@ -158,7 +158,7 @@ export const projects = [
     href: "https://github.com/Sertxito/microsoft-live",
   },
   {
-    title: "Science Activity Agent",
+    title: "Christmas Power Data Platform 2026: Science Activity Agent",
     category: "Demo",
     description: "Generación de actividades científicas a partir de un catálogo revisado, con un agente de Microsoft Agent Framework, Azure AI Search, Azure OpenAI y observabilidad con OpenTelemetry en Aspire. Es una demo técnica.",
     href: "https://github.com/Sertxito/christmas-power-data-platform-2026",
