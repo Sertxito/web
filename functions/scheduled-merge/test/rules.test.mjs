@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import { parseScheduledTime, readiness, verifySignature } from "../src/rules.mjs";
+import { instanceIdFor, needsStart, parseScheduledTime, readiness, verifySignature } from "../src/rules.mjs";
 
 const winter = "Merge programado: 2026-12-07T14:05:00+01:00";
 const sha = "a".repeat(40);
@@ -44,4 +44,13 @@ test("verifica la firma HMAC del webhook de GitHub", () => {
   assert.equal(verifySignature(secret, body + " ", header), false);
   assert.equal(verifySignature("otro", body, header), false);
   assert.equal(verifySignature(secret, body, null), false);
+});
+
+test("identifica la orquestación de cada PR y cuándo hay que volver a arrancarla", () => {
+  assert.equal(instanceIdFor(42), "merge-pr-42");
+  assert.equal(needsStart(undefined), true);
+  assert.equal(needsStart("Failed"), true);
+  assert.equal(needsStart("Terminated"), true);
+  assert.equal(needsStart("Running"), false);
+  assert.equal(needsStart("Completed"), false);
 });

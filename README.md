@@ -365,7 +365,10 @@ exacta. Recibe los eventos de la PR por un webhook del repositorio.
    CI y el resto de checks están en verde, no hay conflictos y ninguna revisión
    bloquea. Si no está lista, comenta el motivo y quita la etiqueta. Si está
    lista, fusiona con el SHA revisado, así que no entra ningún commit nuevo, y
-   después solicita el despliegue con `deploy.yml`.
+   después solicita el despliegue con `deploy.yml`, indicando el SHA fusionado.
+   El despliegue falla si `main` ya avanzó y no se corresponde con ese SHA.
+   Una vez por hora, un temporizador arranca de nuevo las PR etiquetadas que
+   no tengan orquestación en marcha, por si un webhook se perdió.
 5. Si falla el merge o la solicitud de despliegue, la función comenta el error en
    la PR. Si el merge se completó pero el despliegue no, ejecuta **Deploy**
    manualmente desde `main`. Cada fallo queda como comentario en la PR. Las

@@ -1,6 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const label = "merge-programado";
+export const instanceIdFor = (number) => `merge-pr-${number}`;
+
+// Only a missing, failed or terminated orchestration needs to be started again.
+export function needsStart(runtimeStatus) {
+  return !runtimeStatus || runtimeStatus === "Failed" || runtimeStatus === "Terminated";
+}
 const scheduleLine = /^Merge programado:[ \t]*(\S+)[ \t]*\r?$/gm;
 
 export function parseScheduledTime(body) {
