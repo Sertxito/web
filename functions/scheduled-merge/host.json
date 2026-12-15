@@ -4,7 +4,9 @@
     "logLevel": {
       "default": "Information",
       "Function": "Information",
-      "Host.Triggers.DurableTask": "Information"
+      "Host.Triggers.DurableTask": "Information",
+      "Azure.Core": "Warning",
+      "Azure": "Warning"
     },
     "applicationInsights": {
       "samplingSettings": {
