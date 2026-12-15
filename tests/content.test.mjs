@@ -418,7 +418,7 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.ok(projects.some(({ href }) => href.endsWith("/spec-kit-extension-rag-azure-builder")));
   assert.ok(projects.some(({ href }) => href.endsWith("/boost_RAG-Azure")));
   assert.ok(projects.some(({ title, href }) => title === "Microsoft Live: búsqueda de tutoriales" && href.endsWith("/microsoft-live")));
-  assert.ok(projects.some(({ title, href }) => title === "Science Activity Agent" && href.endsWith("/christmas-power-data-platform-2026")));
+  assert.ok(projects.some(({ title, href }) => title === "Christmas Power Data Platform 2026: Science Activity Agent" && href.endsWith("/christmas-power-data-platform-2026")));
   assert.equal(new Set(projects.map(({ href }) => href)).size, projects.length);
   assert.equal(projects.filter(({ category }) => category === "Demo").length, 3);
   assert.ok(projects.every(({ category }) => !category.startsWith("Demo ")));
