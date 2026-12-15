@@ -40,14 +40,19 @@ function toCheck(node) {
 }
 
 // Same shape as `gh pr view --json`, which scripts/scheduled-merge.mjs used to read.
-export async function inspectPullRequest(number) {
+async function graphql(query, variables) {
   const response = await fetch(`${apiUrl}/graphql`, {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, "content-type": "application/json", "user-agent": "scheduled-merge" },
-    body: JSON.stringify({ query: pullRequestQuery, variables: { owner, repo, number } }),
+    body: JSON.stringify({ query, variables }),
   });
   const { data, errors } = await response.json();
   if (!response.ok || errors) throw new Error(`GitHub GraphQL failed: ${errors?.[0]?.message ?? response.status}`);
+  return data;
+}
+
+export async function inspectPullRequest(number) {
+  const data = await graphql(pullRequestQuery, { owner, repo, number });
   const pr = data.repository.pullRequest;
   const rollup = pr.commits.nodes[0]?.commit.statusCheckRollup;
   return {
@@ -75,6 +80,15 @@ export function comment(number, body) {
   return request("POST", `/repos/${owner}/${repo}/issues/${number}/comments`, { body });
 }
 
-export function dispatchWorkflow(file, ref) {
-  return request("POST", `/repos/${owner}/${repo}/actions/workflows/${file}/dispatches`, { ref });
+export function dispatchWorkflow(file, ref, inputs) {
+  return request("POST", `/repos/${owner}/${repo}/actions/workflows/${file}/dispatches`, { ref, inputs });
+}
+
+// Open PRs with the scheduling label; used to recover from lost webhooks.
+export async function listScheduledPullRequests(label) {
+  const data = await graphql(`
+query ($query: String!) {
+  search(query: $query, type: ISSUE, first: 100) { nodes { ... on PullRequest { number } } }
+}`, { query: `repo:${owner}/${repo} is:pr is:open label:"${label}"` });
+  return data.search.nodes.map(({ number }) => number);
 }

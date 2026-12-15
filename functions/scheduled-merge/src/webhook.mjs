@@ -1,8 +1,6 @@
 import { app } from "@azure/functions";
 import * as df from "durable-functions";
-import { label, verifySignature } from "./rules.mjs";
-
-const instanceIdFor = (number) => `merge-pr-${number}`;
+import { instanceIdFor, label, verifySignature } from "./rules.mjs";
 
 async function stopInstance(client, instanceId, reason) {
   try {
