@@ -1,0 +1,47 @@
+name: Sync gate check
+
+# Manual check: creates a PR the same way the weekly sync does, waits for CI launched
+# by workflow_dispatch, reads mergeStateStatus, and closes the PR without merging.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Open a PR with GITHUB_TOKEN, run CI by dispatch and read the merge state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="sync/gate-check-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit --allow-empty -m "Gate check"
+          git push origin "$branch"
+          pr=$(gh pr create --base main --head "$branch" --title "Gate check" --body "Comprobación automática; se cierra sin fusionar." | grep -o '[0-9]*$')
+          gh workflow run ci.yml --ref "$branch"
+          ci_run=""
+          for attempt in $(seq 1 24); do
+            ci_run=$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$ci_run" ] && break
+            sleep 5
+          done
+          ci_result=""
+          [ -n "$ci_run" ] && gh run watch "$ci_run" --exit-status && ci_result=success || ci_result=failure
+          state=UNKNOWN
+          for attempt in $(seq 1 12); do
+            state=$(gh pr view "$pr" --json mergeStateStatus --jq .mergeStateStatus)
+            [ "$state" != "UNKNOWN" ] && break
+            sleep 5
+          done
+          echo "CI por dispatch: $ci_result | mergeStateStatus: $state"
+          gh pr close "$pr" --delete-branch --comment "Comprobación completada."
+          [ "$ci_result" = "success" ] && [ "$state" = "CLEAN" ]
