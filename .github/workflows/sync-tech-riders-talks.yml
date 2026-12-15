@@ -65,8 +65,17 @@ jobs:
           gh pr create --base main --head "$branch" --title "Update Tech Riders Talks videos" --body "Sincronización automática de Tech Riders Talks."
           # Los eventos creados con GITHUB_TOKEN no disparan CI, así que se lanza y se espera explícitamente.
           gh workflow run ci.yml --ref "$branch"
-          sleep 15
-          ci_run=$(gh run list --workflow ci.yml --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # La rama es única por ejecución, así que el único run de CI para ella es el que acabamos de lanzar.
+          ci_run=""
+          for attempt in $(seq 1 24); do
+            ci_run=$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$ci_run" ] && break
+            sleep 5
+          done
+          if [ -z "$ci_run" ]; then
+            echo "No se encontró el run de CI para $branch; la PR queda abierta para revisión." >&2
+            exit 1
+          fi
           gh run watch "$ci_run" --exit-status
           gh pr merge "$branch" --merge --match-head-commit "$(git rev-parse HEAD)"
           gh workflow run deploy.yml --ref main
