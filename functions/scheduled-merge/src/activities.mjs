@@ -28,7 +28,7 @@ df.app.activity("finishScheduledMerge", {
   handler: async ({ number, sha }) => {
     await github.removeLabel(number, label);
     try {
-      await github.dispatchWorkflow("deploy.yml", "main", { expected_sha: sha });
+      await github.dispatchWorkflow("deploy.yml", "main", { expected_sha: sha, pr_number: String(number) });
       await github.comment(number, "✅ Merge programado completado; se ha solicitado el despliegue. Comprueba el resultado en Actions.");
     } catch (error) {
       await github.comment(number, `❌ El merge se completó, pero falló la solicitud de despliegue: ${error.message} Ejecuta Deploy manualmente.`);

@@ -13,6 +13,10 @@ on:
         description: SHA del commit que debe desplegarse (vacío para desplegar el HEAD de main)
         required: false
         type: string
+      pr_number:
+        description: PR a la que comentar si el SHA no coincide
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -36,14 +40,20 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      pull-requests: write
     steps:
       - name: Verify expected commit
         if: inputs.expected_sha != ''
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "$EXPECTED_SHA" != "$GITHUB_SHA" ]; then
-            echo "Se esperaba $EXPECTED_SHA pero el run usa $GITHUB_SHA; no se despliega." >&2
+            message="❌ No se desplegó el merge: el run usa $GITHUB_SHA y se esperaba $EXPECTED_SHA. Revisa Deploy manualmente."
+            echo "$message" >&2
+            if [ -n "$PR_NUMBER" ]; then gh pr comment "$PR_NUMBER" --body "$message"; fi
             exit 1
           fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
