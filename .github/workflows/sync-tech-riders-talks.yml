@@ -50,10 +50,10 @@ jobs:
           npm run typecheck
           npm test
           npm run build
-      - name: Commit, open pull request and merge
+      - name: Commit, open pull request, wait for checks and merge
         if: steps.changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           branch="sync/tech-riders-talks-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
@@ -62,20 +62,18 @@ jobs:
           git add content/tech-riders-talks.json
           git commit -m "Update Tech Riders Talks videos"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Update Tech Riders Talks videos" --body "Sincronización automática de Tech Riders Talks."
-          # Los eventos creados con GITHUB_TOKEN no disparan CI, así que se lanza y se espera explícitamente.
-          gh workflow run ci.yml --ref "$branch"
-          # La rama es única por ejecución, así que el único run de CI para ella es el que acabamos de lanzar.
-          ci_run=""
-          for attempt in $(seq 1 24); do
-            ci_run=$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$ci_run" ] && break
-            sleep 5
-          done
-          if [ -z "$ci_run" ]; then
-            echo "No se encontró el run de CI para $branch; la PR queda abierta para revisión." >&2
+          # El PR lo crea SYNC_TOKEN y no GITHUB_TOKEN: GitHub dispara la CI del PR de forma normal.
+          pr=$(gh pr create --base main --head "$branch" --title "Update Tech Riders Talks videos" --body "Sincronización automática de Tech Riders Talks." | grep -o '[0-9]*$')
+          sleep 20
+          gh pr checks "$pr" --watch --interval 20
+          state=$(gh pr view "$pr" --json mergeStateStatus --jq .mergeStateStatus)
+          if [ "$state" != "CLEAN" ]; then
+            echo "La PR $pr no es mergeable ($state); queda abierta para revisión." >&2
             exit 1
           fi
-          gh run watch "$ci_run" --exit-status
-          gh pr merge "$branch" --merge --match-head-commit "$(git rev-parse HEAD)"
-          gh workflow run deploy.yml --ref main
+          gh pr merge "$pr" --merge --match-head-commit "$(git rev-parse HEAD)"
+      - name: Request deployment
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
