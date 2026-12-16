@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Icon } from "../../site-chrome";
 import { publications } from "../../../lib/content";
 import { readPublication } from "../../../lib/publications";
@@ -92,7 +93,7 @@ export default async function PublicationPage({ params }: Props) {
         </header>
         <div className="article-cover"><Image src={publication.image} alt="" fill unoptimized priority /></div>
         <div className={publication.slug === "boost-frontend" ? "article-body article-body-compact-images" : "article-body"}>
-          <Markdown skipHtml components={{
+          <Markdown skipHtml remarkPlugins={[remarkGfm]} components={{
             h1: heading(2),
             h2: heading(2),
             h3: heading(3),

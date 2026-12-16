@@ -359,6 +359,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
+    slug: "merge-programado-sin-runner",
+    title: "Un merge programado que me costó 2.100 minutos de Actions",
+    description: "Cómo pasé de esperar en un runner de GitHub Actions a un temporizador durable de Azure Functions, y qué aprendí por el camino.",
+    category: "GitHub Actions · Azure Functions · Open source",
+    date: "2026-12-16",
+    image: "/images/publications/merge-programado-sin-runner.png",
+  },
+  {
     slug: "boost-design",
     title: "BoostDesign: del requisito funcional a una experiencia que alguien quiera usar",
     description: "BoostDesign conecta requisitos, UX, design systems y accesibilidad para crear experiencias coherentes y preparadas para evolucionar.",
