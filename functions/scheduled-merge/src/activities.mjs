@@ -25,13 +25,9 @@ df.app.activity("mergePullRequest", {
 });
 
 df.app.activity("finishScheduledMerge", {
-  handler: async ({ number, sha }) => {
+  handler: async ({ number }) => {
     await github.removeLabel(number, label);
-    try {
-      await github.dispatchWorkflow("deploy.yml", "main", { expected_sha: sha, pr_number: String(number) });
-      await github.comment(number, "✅ Merge programado completado; se ha solicitado el despliegue. Comprueba el resultado en Actions.");
-    } catch (error) {
-      await github.comment(number, `❌ El merge se completó, pero falló la solicitud de despliegue: ${error.message} Ejecuta Deploy manualmente.`);
-    }
+    // El merge lo hace un token de usuario, así que el push a main dispara deploy.yml por sí solo.
+    await github.comment(number, "✅ Merge programado completado. El despliegue se dispara con el push a main; comprueba el resultado en Actions.");
   },
 });
