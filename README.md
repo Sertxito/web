@@ -309,8 +309,10 @@ ejecución manual. Usa Ubuntu y Node 24, y realiza:
 2. Inicio de `server.js` y `npm run test:http` contra el paquete ya montado.
 3. Creación de `app.zip` y publicación del artefacto `webapp` durante siete días.
 
-`.github/workflows/deploy.yml` se ejecuta en pushes a `main` salvo cambios
-exclusivos de infraestructura o Markdown; también permite ejecución manual.
+`.github/workflows/deploy.yml` se ejecuta en cada push a `main` salvo cambios
+exclusivamente de infraestructura; también permite ejecución manual. Los merges
+hechos con un token de usuario disparan ese push. Los hechos con `GITHUB_TOKEN`
+no lo disparan, así que no deben usarse para fusionar.
 Invoca el workflow CI, descarga el artefacto generado, inicia sesión con OIDC,
 despliega el ZIP mediante `az webapp deploy` y reintenta una petición a `/`
 hasta obtener HTTP 200 (30 intentos, 10 segundos entre ellos).
@@ -365,8 +367,7 @@ exacta. Recibe los eventos de la PR por un webhook del repositorio.
    CI y el resto de checks están en verde, no hay conflictos y ninguna revisión
    bloquea. Si no está lista, comenta el motivo y quita la etiqueta. Si está
    lista, fusiona con el SHA revisado, así que no entra ningún commit nuevo, y
-   después solicita el despliegue con `deploy.yml`, indicando el SHA fusionado.
-   El despliegue falla si `main` ya avanzó y no se corresponde con ese SHA.
+   el push resultante en `main` dispara `deploy.yml`, sin un segundo despliegue.
    Una vez por hora, un temporizador arranca de nuevo las PR etiquetadas que
    no tengan orquestación en marcha, por si un webhook se perdió.
 5. Si falla el merge o la solicitud de despliegue, la función comenta el error en

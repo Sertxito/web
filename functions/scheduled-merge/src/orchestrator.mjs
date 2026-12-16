@@ -29,9 +29,8 @@ df.app.orchestration("scheduledMerge", function* (context) {
     }
     const current = yield context.df.callActivity("inspectPullRequest", number);
     if (current.headRefOid !== pr.headRefOid || current.scheduled !== pr.scheduled) continue;
-    let merged;
     try {
-      merged = yield context.df.callActivity("mergePullRequest", { number, sha: current.headRefOid });
+      yield context.df.callActivity("mergePullRequest", { number, sha: current.headRefOid });
     } catch (error) {
       yield context.df.callActivity("cancelScheduledMerge", {
         number,
@@ -39,7 +38,7 @@ df.app.orchestration("scheduledMerge", function* (context) {
       });
       return "failed";
     }
-    yield context.df.callActivity("finishScheduledMerge", { number, sha: merged.sha });
+    yield context.df.callActivity("finishScheduledMerge", { number });
     return "merged";
   }
 });

@@ -72,8 +72,3 @@ jobs:
             exit 1
           fi
           gh pr merge "$pr" --merge --match-head-commit "$(git rev-parse HEAD)"
-      - name: Request deployment
-        if: steps.changes.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main
