@@ -5,6 +5,7 @@ import { readPublication } from "../lib/publications.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const base = new URL(process.env.TEST_URL ?? "http://127.0.0.1:3000");
 assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname), "Los tests HTTP solo permiten servidores locales.");
@@ -395,7 +396,7 @@ test("el archivo y cada artículo se leen aquí completos, no son redirecciones 
     const body = html.match(/<div class="article-body(?: [^"]*)?">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(body, publication.slug);
     const markdown = await readPublication(publication);
-    const expected = renderToStaticMarkup(createElement(Markdown, { skipHtml: true }, markdown));
+    const expected = renderToStaticMarkup(createElement(Markdown, { skipHtml: true, remarkPlugins: [remarkGfm] }, markdown));
     const bodyWithoutIcons = body.replace(/<span class="article-resource-icon-npm" aria-hidden="true">npm<\/span>/g, "");
     assert.equal(plainText(bodyWithoutIcons), plainText(expected), `Texto incompleto: ${publication.slug}`);
     assert.doesNotMatch(body, /Recomendado por LinkedIn|media\.licdn\.com/);
