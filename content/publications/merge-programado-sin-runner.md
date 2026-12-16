@@ -34,13 +34,11 @@ El problema era cómo esperaba. Si faltaban más de cinco horas, mantenía un ru
 
 El resultado de diciembre fue bastante revelador:
 
-Workflow | Minutos
-
-Scheduled merge | 2.106
-
-Resto de workflows | 60
-
-**Total** | **2.166**
+| Workflow | Minutos |
+|---|---:|
+| Scheduled merge | 2.106 |
+| Resto de workflows | 60 |
+| **Total** | **2.166** |
 
 El **97 % del consumo** correspondía a una automatización que, durante la mayor parte del tiempo, no hacía absolutamente nada.
 
@@ -66,19 +64,14 @@ La cuestión era separar el tiempo de espera del tiempo de ejecución.
 
 Valoré varias alternativas:
 
-Alternativa | Consideración
-
-Actions cada 30 minutos | Sencillo, pero con ejecuciones recurrentes y poca precisión
-
-Actions cada 5 minutos | Más frecuencia, pero también más ejecuciones
-
-Azure Function con timer | Económica, aunque necesita sondear las PR
-
-Logic Apps con Delay until | Buena opción para una espera sencilla
-
-Durable Functions | Timer persistente y reutilización de código y pruebas
-
-Merge manual | Perfectamente válido si apenas necesitas programarlos
+| Alternativa | Consideración |
+|---|---|
+| Actions cada 30 minutos | Sencillo, pero con ejecuciones recurrentes y poca precisión |
+| Actions cada 5 minutos | Más frecuencia, pero también más ejecuciones |
+| Azure Function con timer | Económica, aunque necesita sondear las PR |
+| Logic Apps con Delay until | Buena opción para una espera sencilla |
+| Durable Functions | Timer persistente y reutilización de código y pruebas |
+| Merge manual | Perfectamente válido si apenas necesitas programarlos |
 
 Un cron cada 30 minutos supondría unas 1.440 ejecuciones mensuales. Si cada una consumiera un minuto facturable, serían aproximadamente 1.440 minutos al mes. Es una estimación, no una factura real.
 
