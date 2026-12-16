@@ -12,3 +12,5 @@ y se reserva todos los derechos:
 
 Puedes reutilizar el código según la licencia MIT. Para usar el contenido, la marca
 o el dominio fuera de este repositorio, pide permiso antes.
+
+_Última revisión de este aviso: 16 de diciembre de 2026._
