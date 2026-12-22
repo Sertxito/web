@@ -359,14 +359,6 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
-    slug: "cerrando-2026",
-    title: "Se nos acaba 2026… ¡y menudo añito!",
-    description: "Un año de aprendizaje, comunidad y crecimiento personal, y un deseo para 2027: seguir siendo feliz.",
-    category: "Reflexiones · Comunidad · Aprendizaje",
-    date: "2026-12-31",
-    image: "/images/publications/cerrando-2026.png",
-  },
-  {
     slug: "merge-programado-sin-runner",
     title: "Un merge programado que me costó 2.100 minutos de Actions",
     description: "Cómo pasé de esperar en un runner de GitHub Actions a un temporizador durable de Azure Functions, y qué aprendí por el camino.",
