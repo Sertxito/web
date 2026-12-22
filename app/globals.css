@@ -123,6 +123,7 @@
 .certification-card { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; height: 100%; padding: 24px; --panel-tint: #7c3aed24; }
 a.certification-card:hover { border-color: var(--violet); }
 .certification-card h3 { font-size: 1.25rem; }
+.certification-card h3.certification-title-compact { font-size: 1rem; white-space: nowrap; }
 .credential-history { margin-top: 24px; padding: 24px; }
 .certification-card > img { object-fit: contain; }
 .credential-status { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border: 1px solid #795193; border-radius: 999px; background: #7c3aed26; color: #d3b2ff; font-size: .8125rem; font-weight: 650; }
@@ -151,6 +152,7 @@ a.certification-card:hover { border-color: var(--violet); }
   .about-page .credential-history .certification-grid > li { flex-basis: calc((100% - 16px) / 2); }
 }
 @media (max-width: 480px) {
+  .certification-card h3.certification-title-compact { font-size: 1rem; white-space: normal; }
   .about-page .credential-history .certification-grid > li { flex-basis: 100%; }
 }
 .community-more h3 { margin-block: 20px 12px; }
