@@ -158,6 +158,10 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal(credentials.certifications.length, 5);
   assert.equal(credentials.certifications[0].title, "GitHub Copilot");
   assert.equal(credentials.certifications[0].issuer, "GitHub Certification");
+  assert.equal(
+    credentials.certifications.find(({ title }) => title === "Azure Developer Associate")?.href,
+    "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/b38abadab9473201",
+  );
   assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|>Azure Fundamentals</);
   for (const { title, image } of [...credentials.certifications, ...credentials.earlier]) {
     assert.ok(pages["sobre-mi"].includes(title));

@@ -64,7 +64,7 @@ export const credentials = {
   certifications: [
     { title: "GitHub Copilot", issuer: "GitHub Certification", image: "/images/github-copilot-certification.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/github-copilot?source=docs&tab=credentials-tab" },
     { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-ai-engineer/" },
-    { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-developer/" },
+    { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/b38abadab9473201" },
     { title: "DevOps Engineer Expert", issuer: "Microsoft Certified", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/devops-engineer/" },
     { title: "Azure Data Fundamentals", issuer: "Microsoft Certified", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-data-fundamentals/" },
   ],
