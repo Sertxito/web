@@ -41,7 +41,7 @@ export default function AboutPage() {
           <li key={certification.title}>
             <a className="certification-card panel" href={certification.href} target="_blank" rel="noopener noreferrer">
               <Image src={certification.image} alt="" width={100} height={100} unoptimized />
-              <div><p className="community-eyebrow">{certification.issuer}</p><h3>{certification.title}</h3><span className="feature-link">Sobre esta certificación</span></div>
+              <div><p className="community-eyebrow">{certification.issuer}</p><h3 className={certification.title === "Azure AI Cloud Developer Associate" ? "certification-title-compact" : undefined}>{certification.title}</h3><span className="feature-link">Sobre esta certificación</span></div>
             </a>
           </li>
         ))}
