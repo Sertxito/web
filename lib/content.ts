@@ -304,6 +304,7 @@ export const speakerCommunities: readonly {
   href: string;
   logo?: string;
 }[] = [
+  { title: "Fabric User Group ESP", href: "https://community.fabric.microsoft.com/group/FabricUserGroupESP", logo: "/images/fabric-user-group-esp.png" },
   { title: "Microsoft 365 Live", href: "https://microsoft365live.github.io/26/", logo: "/images/m365-live.png" },
   { title: "NetCoreConf", href: "https://www.netcoreconf.com/", logo: "/images/netcoreconf.png" },
   { title: "Christmas Power Data Platform", href: "https://christmaspowerdataplatform.com/", logo: "/images/christmas-power-data-platform.jpg" },

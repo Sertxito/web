@@ -260,7 +260,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.ok(pages.contenido.includes(youtubeVideoUrl(newestTalks.videos[0].id, newestTalks.id).replaceAll("&", "&amp;")));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
-  assert.equal(speakerCommunities.length, 11);
+  assert.equal(speakerCommunities.length, 12);
+  assert.equal(speakerCommunities[0].title, "Fabric User Group ESP");
+  assert.equal(speakerCommunities[0].href, "https://community.fabric.microsoft.com/group/FabricUserGroupESP");
   for (const item of speakerCommunities) {
     assert.ok(pages.comunidad.includes(item.title));
     assert.ok(pages.comunidad.includes(`href="${item.href}"`));
