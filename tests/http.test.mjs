@@ -159,14 +159,14 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal(credentials.certifications[0].title, "SQL AI Developer Associate");
   assert.equal(credentials.certifications[0].issuer, "Microsoft Certified");
   assert.equal(credentials.certifications[0].image, "/images/microsoft-associate.svg");
-  assert.equal(credentials.certifications[0].href, "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/developing-ai-enabled-database-solutions?tab=credentials-tab");
+  assert.equal(credentials.certifications[0].href, "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/923234ac896e504");
   assert.equal(
     credentials.certifications.find(({ title }) => title === "GitHub Copilot")?.issuer,
     "GitHub Certification",
   );
   assert.equal(
     credentials.certifications.find(({ title }) => title === "Azure Developer Associate")?.href,
-    "https://learn.microsoft.com/es-es/credentials/certifications/azure-developer/",
+    "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certifications?tab=credentials-tab",
   );
   assert.equal(
     credentials.certifications.find(({ title }) => title === "Azure AI Cloud Developer Associate")?.href,
