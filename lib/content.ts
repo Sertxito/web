@@ -62,6 +62,7 @@ export const profile = {
 export const credentials = {
   transcriptUrl: "https://learn.microsoft.com/es-es/users/sergiohierro/transcript/d5e11cyz8lreyqy?tab=credentials-tab",
   certifications: [
+    { title: "SQL AI Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/developing-ai-enabled-database-solutions?tab=credentials-tab" },
     { title: "Azure AI Cloud Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/b38abadab9473201" },
     { title: "GitHub Copilot", issuer: "GitHub Certification", image: "/images/github-copilot-certification.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/github-copilot?source=docs&tab=credentials-tab" },
     { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/credentials/certifications/azure-ai-engineer/" },
