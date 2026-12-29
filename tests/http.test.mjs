@@ -155,9 +155,11 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages["sobre-mi"], /href="#lectura">Saltar al contenido<\/a>/);
   assert.match(pages["sobre-mi"], /<main class="about-page" id="lectura" tabindex="-1">/);
   assert.ok(pages["sobre-mi"].includes(credentials.transcriptUrl.replaceAll("&", "&amp;")));
-  assert.equal(credentials.certifications.length, 6);
-  assert.equal(credentials.certifications[0].title, "Azure AI Cloud Developer Associate");
+  assert.equal(credentials.certifications.length, 7);
+  assert.equal(credentials.certifications[0].title, "SQL AI Developer Associate");
   assert.equal(credentials.certifications[0].issuer, "Microsoft Certified");
+  assert.equal(credentials.certifications[0].image, "/images/microsoft-associate.svg");
+  assert.equal(credentials.certifications[0].href, "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/developing-ai-enabled-database-solutions?tab=credentials-tab");
   assert.equal(
     credentials.certifications.find(({ title }) => title === "GitHub Copilot")?.issuer,
     "GitHub Certification",
@@ -196,7 +198,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.doesNotMatch(pages["sobre-mi"], /Expirada|expirada/);
   assert.equal(credentials.additional.length, 4);
   assert.doesNotMatch(pages["sobre-mi"], /Ver en mi expediente|La vigencia y los detalles actualizados|Fuente: mi expediente público/);
-  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, 7);
+  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, credentials.certifications.length + 1);
   for (const credential of credentials.additional) {
     assert.ok(pages["sobre-mi"].includes(credential.title));
     if ("description" in credential) assert.ok(!pages["sobre-mi"].includes(credential.description));
