@@ -46,7 +46,7 @@ export default function AboutPage() {
           </li>
         ))}
           <li>
-            <a className="certification-card panel" href="https://learn.microsoft.com/es-es/credentials/certifications/azure-iot-developer-specialty/" target="_blank" rel="noopener noreferrer">
+            <a className="certification-card panel" href="https://learn.microsoft.com/es-es/users/SergioHierro/credentials/76CC3CD94673059A" target="_blank" rel="noopener noreferrer">
               <Image src="/images/microsoft-specialty.svg" alt="" width={100} height={100} unoptimized />
               <div><p className="credential-status">Histórica</p><h3>{credentials.historical}</h3><span className="feature-link">Sobre esta certificación</span></div>
             </a>
