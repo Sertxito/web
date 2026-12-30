@@ -155,7 +155,7 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages["sobre-mi"], /href="#lectura">Saltar al contenido<\/a>/);
   assert.match(pages["sobre-mi"], /<main class="about-page" id="lectura" tabindex="-1">/);
   assert.ok(pages["sobre-mi"].includes(credentials.transcriptUrl.replaceAll("&", "&amp;")));
-  assert.equal(credentials.certifications.length, 7);
+  assert.equal(credentials.certifications.length, 6);
   assert.equal(credentials.certifications[0].title, "SQL AI Developer Associate");
   assert.equal(credentials.certifications[0].issuer, "Microsoft Certified");
   assert.equal(credentials.certifications[0].image, "/images/microsoft-associate.svg");
@@ -170,9 +170,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
     "Azure AI Engineer Associate": "3DA3402BB8739C1A",
     "Azure Developer Associate": "33E0A17F24046881",
     "DevOps Engineer Expert": "58F88B17E8A53244",
-    "Azure Data Fundamentals": "7C82B05A3AC73917",
   };
-  assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|>Azure Fundamentals</);
+  assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|Azure Data Fundamentals|>Azure Fundamentals</);
+  assert.doesNotMatch(pages["sobre-mi"], /7C82B05A3AC73917/i);
   for (const { title, image } of [...credentials.certifications, ...credentials.earlier]) {
     assert.ok(pages["sobre-mi"].includes(title));
     assert.ok(pages["sobre-mi"].includes(`src="${image}"`));
@@ -201,6 +201,13 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages["sobre-mi"], /class="credential-status">Histórica<\/p><h3>Azure IoT Developer Specialty<\/h3>/);
   assert.doesNotMatch(pages["sobre-mi"], /Expirada|expirada/);
   assert.equal(credentials.additional.length, 4);
+  const additionalSection = pages["sobre-mi"].match(/<section[^>]*aria-labelledby="additional-credentials-title"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(additionalSection);
+  assert.equal([...additionalSection.matchAll(/<span class="feature-link">Ver credencial<\/span>/g)].length, 4);
+  assert.match(additionalSection, /href="\/images\/smart-cities-certificate\.png"[^>]*>[\s\S]*?Experto en Infraestructuras Inteligentes: Smart Cities[\s\S]*?Ver credencial/);
+  const smartCitiesCertificate = await fetch(new URL("/images/smart-cities-certificate.png", base));
+  assert.equal(smartCitiesCertificate.status, 200);
+  assert.match(smartCitiesCertificate.headers.get("content-type"), /image\/png/);
   assert.doesNotMatch(pages["sobre-mi"], /Ver en mi expediente|La vigencia y los detalles actualizados|Fuente: mi expediente público/);
   assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, credentials.certifications.length + 1);
   for (const credential of credentials.additional) {

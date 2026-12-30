@@ -64,22 +64,16 @@ export default function AboutPage() {
             </li>
           ))}</ul>
         </div>
-        <section className="credential-history" aria-labelledby="additional-credentials-title">
+        <section className="credential-history additional-credentials" aria-labelledby="additional-credentials-title">
           <h3 id="additional-credentials-title">Más allá de Microsoft</h3>
           <p>Formación y credenciales en liderazgo, software sostenible, Smart Cities y formas de trabajar.</p>
           <ul className="archive-grid certification-grid">{credentials.additional.map((credential) => (
             <li key={credential.title}>
-              {"href" in credential ? (
-                <a className="certification-card panel" href={credential.href} target="_blank" rel="noopener noreferrer">
-                  <Image src={credential.image} alt="" width={100} height={100} unoptimized />
-                  <div><p className="community-eyebrow">{credential.issuer}</p><h3>{credential.title}</h3><span className="feature-link">{credential.label}</span></div>
-                </a>
-              ) : (
-                <div className="certification-card panel">
-                  <Image src={credential.image} alt="" width={100} height={100} unoptimized />
-                  <div><p className="community-eyebrow">Certificación</p><h3>{credential.title}</h3></div>
-                </div>
-              )}
+              <a className="certification-card panel" href={credential.href} target="_blank" rel="noopener noreferrer">
+                <Image src={credential.image} alt="" width={100} height={100} unoptimized />
+                <div><p className="community-eyebrow">{credential.issuer}</p><h3>{credential.title}</h3></div>
+                <span className="feature-link">{credential.label}</span>
+              </a>
             </li>
           ))}</ul>
         </section>
