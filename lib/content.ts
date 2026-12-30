@@ -64,11 +64,11 @@ export const credentials = {
   certifications: [
     { title: "SQL AI Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/923234ac896e504" },
     { title: "Azure AI Cloud Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/b38abadab9473201" },
-    { title: "GitHub Copilot", issuer: "GitHub Certification", image: "/images/github-copilot-certification.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certification/github-copilot?source=docs&tab=credentials-tab" },
-    { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certifications?tab=credentials-tab" },
-    { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certifications?tab=credentials-tab" },
-    { title: "DevOps Engineer Expert", issuer: "Microsoft Certified", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certifications?tab=credentials-tab" },
-    { title: "Azure Data Fundamentals", issuer: "Microsoft Certified", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/certifications?tab=credentials-tab" },
+    { title: "GitHub Copilot", issuer: "GitHub Certification", image: "/images/github-copilot-certification.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/AA7B1A7DE34AF2C5" },
+    { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/3DA3402BB8739C1A" },
+    { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/33E0A17F24046881" },
+    { title: "DevOps Engineer Expert", issuer: "Microsoft Certified", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/58F88B17E8A53244" },
+    { title: "Azure Data Fundamentals", issuer: "Microsoft Certified", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/7C82B05A3AC73917" },
   ],
   earlier: [
     { title: "Microsoft Certified Solutions Developer: Web Applications", image: "/images/microsoft-mcsd.svg" },
