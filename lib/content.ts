@@ -68,7 +68,6 @@ export const credentials = {
     { title: "Azure AI Engineer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/3DA3402BB8739C1A" },
     { title: "Azure Developer Associate", issuer: "Microsoft Certified", image: "/images/microsoft-associate.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/33E0A17F24046881" },
     { title: "DevOps Engineer Expert", issuer: "Microsoft Certified", image: "/images/microsoft-expert.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/58F88B17E8A53244" },
-    { title: "Azure Data Fundamentals", issuer: "Microsoft Certified", image: "/images/microsoft-fundamentals.svg", href: "https://learn.microsoft.com/es-es/users/SergioHierro/credentials/7C82B05A3AC73917" },
   ],
   earlier: [
     { title: "Microsoft Certified Solutions Developer: Web Applications", image: "/images/microsoft-mcsd.svg" },
@@ -79,10 +78,10 @@ export const credentials = {
   ],
   historical: "Azure IoT Developer Specialty",
   additional: [
-    { title: "Experto en Infraestructuras Inteligentes: Smart Cities", image: "/images/smart-cities-expert.png" },
+    { title: "Experto en Infraestructuras Inteligentes: Smart Cities", issuer: "Certificación", image: "/images/smart-cities-expert.png", href: "/images/smart-cities-certificate.png", label: "Ver credencial" },
     { title: "Exponential Leaders", issuer: "thePower", image: "/images/thepower.png", href: "https://verified.sertifier.com/es/verify/12785031613407/", label: "Ver credencial", description: "Programa completado en abril de 2024." },
-    { title: "Green Software for Practitioners · LFC131", issuer: "Linux Foundation", image: "/images/green-software-certificate.png", href: "https://ti-user-certificates.s3.amazonaws.com/e0df7fbf-a057-42af-8a1f-590912be5460/0627ad5d-96fa-44b4-9656-7947d4d86a09-sergio-hierro-c611d355-58cb-4893-8b7f-8a2a1b83da18-certificate.pdf", label: "Ver certificado (PDF)", description: "Curso completado en enero de 2025." },
-    { title: "Scrum Fundamentals Certified · SFC", issuer: "SCRUMstudy", image: "/images/scrum-sfc.png", href: "https://www.scrumstudy.com/certification/verify?type=SFC&number=885541", label: "Verificar certificación", description: "Certificación obtenida en noviembre de 2021, sin caducidad." },
+    { title: "Green Software for Practitioners · LFC131", issuer: "Linux Foundation", image: "/images/green-software-certificate.png", href: "https://ti-user-certificates.s3.amazonaws.com/e0df7fbf-a057-42af-8a1f-590912be5460/0627ad5d-96fa-44b4-9656-7947d4d86a09-sergio-hierro-c611d355-58cb-4893-8b7f-8a2a1b83da18-certificate.pdf", label: "Ver credencial", description: "Curso completado en enero de 2025." },
+    { title: "Scrum Fundamentals Certified · SFC", issuer: "SCRUMstudy", image: "/images/scrum-sfc.png", href: "https://www.scrumstudy.com/certification/verify?type=SFC&number=885541", label: "Ver credencial", description: "Certificación obtenida en noviembre de 2021, sin caducidad." },
   ],
 } as const;
 

@@ -140,6 +140,7 @@ a.certification-card:hover { border-color: var(--violet); }
 .about-page .credential-history .certification-grid > li { flex: 0 0 calc((100% - 64px) / 5); }
 .about-page .credential-history .certification-card { padding: 18px 12px; }
 .about-page .credential-history .certification-card h3 { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.additional-credentials .certification-card > .feature-link { margin-top: auto; }
 @media (max-width: 1000px) {
   .about-page .credentials-section > .certification-grid > li { flex-basis: calc((100% - 24px) / 2); }
   .about-page .credential-history .certification-grid > li { flex-basis: calc((100% - 32px) / 3); }
