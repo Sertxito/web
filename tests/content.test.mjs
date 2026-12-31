@@ -426,6 +426,9 @@ test("el perfil recuperado aporta biografía, sesiones y repos públicos sin dat
   assert.equal(new Set(talks.map(({ href }) => href)).size, talks.length);
   assert.equal(speakerCommunities.find(({ title }) => title === "SQL Server en Español")?.href, "https://www.youtube.com/@SQLServerEspanol");
   assert.equal(speakerCommunities.find(({ title }) => title === "Christmas Power Data Platform")?.href, "https://christmaspowerdataplatform.com/");
+  assert.equal(speakerCommunities[0].title, "Fabric User Group ESP");
+  assert.equal(speakerCommunities[0].href, "https://community.fabric.microsoft.com/group/FabricUserGroupESP");
+  assert.equal(speakerCommunities[0].logo, "/images/fabric-user-group-esp.png");
   assert.match(sections.sesiones, /session-grid/);
   assert.match(sections.proyectos, /project-grid/);
   assert.doesNotMatch(page, /Todos los artículos/);

@@ -155,14 +155,24 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.match(pages["sobre-mi"], /href="#lectura">Saltar al contenido<\/a>/);
   assert.match(pages["sobre-mi"], /<main class="about-page" id="lectura" tabindex="-1">/);
   assert.ok(pages["sobre-mi"].includes(credentials.transcriptUrl.replaceAll("&", "&amp;")));
-  assert.equal(credentials.certifications.length, 5);
-  assert.equal(credentials.certifications[0].title, "GitHub Copilot");
-  assert.equal(credentials.certifications[0].issuer, "GitHub Certification");
+  assert.equal(credentials.certifications.length, 6);
+  assert.equal(credentials.certifications[0].title, "SQL AI Developer Associate");
+  assert.equal(credentials.certifications[0].issuer, "Microsoft Certified");
+  assert.equal(credentials.certifications[0].image, "/images/microsoft-associate.svg");
   assert.equal(
-    credentials.certifications.find(({ title }) => title === "Azure Developer Associate")?.href,
-    "https://learn.microsoft.com/es-es/users/sergiohierro/credentials/b38abadab9473201",
+    credentials.certifications.find(({ title }) => title === "GitHub Copilot")?.issuer,
+    "GitHub Certification",
   );
-  assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|>Azure Fundamentals</);
+  const credentialIds = {
+    "SQL AI Developer Associate": "923234ac896e504",
+    "Azure AI Cloud Developer Associate": "b38abadab9473201",
+    "GitHub Copilot": "AA7B1A7DE34AF2C5",
+    "Azure AI Engineer Associate": "3DA3402BB8739C1A",
+    "Azure Developer Associate": "33E0A17F24046881",
+    "DevOps Engineer Expert": "58F88B17E8A53244",
+  };
+  assert.doesNotMatch(pages["sobre-mi"], /Azure AI Fundamentals|Azure Data Fundamentals|>Azure Fundamentals</);
+  assert.doesNotMatch(pages["sobre-mi"], /7C82B05A3AC73917/i);
   for (const { title, image } of [...credentials.certifications, ...credentials.earlier]) {
     assert.ok(pages["sobre-mi"].includes(title));
     assert.ok(pages["sobre-mi"].includes(`src="${image}"`));
@@ -174,7 +184,10 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   for (const certification of credentials.certifications) {
     assert.ok(pages["sobre-mi"].includes(certification.title));
     assert.ok(pages["sobre-mi"].includes(`href="${certification.href.replaceAll("&", "&amp;")}"`));
+    assert.match(certification.href, /^https:\/\/learn\.microsoft\.com\/es-es\/users\/sergiohierro\/credentials\/[a-f0-9]+$/i);
+    assert.equal(certification.href.split("/").at(-1)?.toLowerCase(), credentialIds[certification.title]?.toLowerCase());
   }
+  assert.equal(new Set(credentials.certifications.map(({ href }) => href.toLowerCase())).size, credentials.certifications.length);
   for (const level of ["associate", "expert", "fundamentals", "specialty", "mcsa", "mcsd", "general"]) {
     const badge = await fetch(new URL(`/images/microsoft-${level}.svg`, base));
     assert.equal(badge.status, 200);
@@ -184,11 +197,19 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.equal(githubCopilotBadge.status, 200);
   assert.match(githubCopilotBadge.headers.get("content-type"), /image\/svg\+xml/);
   assert.ok(pages["sobre-mi"].includes(credentials.historical));
+  assert.ok(pages["sobre-mi"].includes('href="https://learn.microsoft.com/es-es/users/SergioHierro/credentials/76CC3CD94673059A"'));
   assert.match(pages["sobre-mi"], /class="credential-status">Histórica<\/p><h3>Azure IoT Developer Specialty<\/h3>/);
   assert.doesNotMatch(pages["sobre-mi"], /Expirada|expirada/);
   assert.equal(credentials.additional.length, 4);
+  const additionalSection = pages["sobre-mi"].match(/<section[^>]*aria-labelledby="additional-credentials-title"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(additionalSection);
+  assert.equal([...additionalSection.matchAll(/<span class="feature-link">Ver credencial<\/span>/g)].length, 4);
+  assert.match(additionalSection, /href="\/images\/smart-cities-certificate\.png"[^>]*>[\s\S]*?Experto en Infraestructuras Inteligentes: Smart Cities[\s\S]*?Ver credencial/);
+  const smartCitiesCertificate = await fetch(new URL("/images/smart-cities-certificate.png", base));
+  assert.equal(smartCitiesCertificate.status, 200);
+  assert.match(smartCitiesCertificate.headers.get("content-type"), /image\/png/);
   assert.doesNotMatch(pages["sobre-mi"], /Ver en mi expediente|La vigencia y los detalles actualizados|Fuente: mi expediente público/);
-  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, 6);
+  assert.equal([...pages["sobre-mi"].matchAll(/<span class="feature-link">Sobre esta certificación<\/span>/g)].length, credentials.certifications.length + 1);
   for (const credential of credentials.additional) {
     assert.ok(pages["sobre-mi"].includes(credential.title));
     if ("description" in credential) assert.ok(!pages["sobre-mi"].includes(credential.description));
@@ -252,7 +273,9 @@ test("la portada y las páginas dedicadas conservan la biografía y todo el deta
   assert.ok(pages.contenido.includes(youtubeVideoUrl(newestTalks.videos[0].id, newestTalks.id).replaceAll("&", "&amp;")));
   assert.equal([...pages.contenido.matchAll(/aria-roledescription="carrusel"/g)].length, 2);
   assert.equal([...pages.contenido.matchAll(/class="playlist-empty panel"/g)].length, 2);
-  assert.equal(speakerCommunities.length, 11);
+  assert.equal(speakerCommunities.length, 12);
+  assert.equal(speakerCommunities[0].title, "Fabric User Group ESP");
+  assert.equal(speakerCommunities[0].href, "https://community.fabric.microsoft.com/group/FabricUserGroupESP");
   for (const item of speakerCommunities) {
     assert.ok(pages.comunidad.includes(item.title));
     assert.ok(pages.comunidad.includes(`href="${item.href}"`));
