@@ -223,6 +223,26 @@ test("los artículos contienen texto completo en Markdown e imágenes interiores
     }
   }
   assert.ok(imageCount >= 9);
+  const mvpPublication = publications.find(({ slug }) => slug === "microsoft-mvp-el-regalo-fue-el-camino");
+  assert.ok(mvpPublication);
+  assert.equal(mvpPublication.title, "Microsoft MVP: la ilusión de conseguirlo, la suerte de haber compartido el camino");
+  const mvpArticle = await readPublication(mvpPublication);
+  assert.doesNotMatch(mvpArticle, /^# Un año nuevo/m);
+  assert.match(mvpArticle, /## Aprender a disfrutar de la comunidad/);
+  assert.match(mvpArticle, /## ¿Y ahora qué\?/);
+  assert.match(mvpArticle, /#NosPaganPorPensar 🧠/);
+  assert.match(mvpArticle, /Cuanto más compartía, más recibía\.\s+!\[[^\]]+\]\(\/images\/publications\/microsoft-mvp-comunidad\.png\)\s+Nada de esto habría sido igual/);
+  assert.match(mvpArticle, /¡Tengo muchas ganas de conocerte!\s+!\[[^\]]+\]\(\/images\/publications\/microsoft-mvp-lo-que-viene\.png\)\s+## ¿Y ahora qué\?/);
+  assert.equal((mvpArticle.match(/😂/g) ?? []).length, 1);
+  assert.match(mvpArticle, /NDA, que tampoco es cuestión de estrenar el MVP y perderlo antes de terminar enero\. 😂/);
+  for (const name of ["Javier Menendez Pallo", "Rodrigo Ezequiel", "David Lorenzo", "Mar Llambí", "Luis Fraile", "Lidia Fernández", "Laura Blanch", "Cristina González Herrero"]) {
+    assert.ok(mvpArticle.includes(name), name);
+  }
+  for (const image of [mvpPublication.image, "/images/publications/microsoft-mvp-comunidad.png", "/images/publications/microsoft-mvp-lo-que-viene.png"]) {
+    const png = readFileSync(new URL(`../public${image}`, import.meta.url));
+    assert.equal(png.readUInt32BE(16), 1600);
+    assert.equal(png.readUInt32BE(20), 800);
+  }
   const boostDesignArticle = await readPublication(publications.find(({ slug }) => slug === "boost-design"));
   assert.match(boostDesignArticle, /npx boost-uxdesign/);
   assert.match(boostDesignArticle, /npx github:Sertxito\/boost_design-UX-with-Intent/);

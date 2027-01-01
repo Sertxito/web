@@ -361,6 +361,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
+    slug: "microsoft-mvp-el-regalo-fue-el-camino",
+    title: "Microsoft MVP: la ilusión de conseguirlo, la suerte de haber compartido el camino",
+    description: "Una sorpresa de Año Nuevo, un reconocimiento como Microsoft MVP en Azure y las personas que han hecho especial el camino.",
+    category: "Microsoft MVP · Azure · Comunidad",
+    date: "2027-01-01",
+    image: "/images/publications/microsoft-mvp-el-regalo-fue-el-camino.png",
+  },
+  {
     slug: "merge-programado-sin-runner",
     title: "Un merge programado que me costó 2.100 minutos de Actions",
     description: "Cómo pasé de esperar en un runner de GitHub Actions a un temporizador durable de Azure Functions, y qué aprendí por el camino.",
