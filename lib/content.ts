@@ -361,6 +361,14 @@ export type UpcomingEvent = UpcomingEventDetails & (
 
 export const publications: readonly Publication[] = [
   {
+    slug: "microsoft-mvp-el-regalo-fue-el-camino",
+    title: "Microsoft MVP: la ilusión de conseguirlo, la suerte de haber compartido el camino",
+    description: "Una sorpresa de Año Nuevo, un reconocimiento como Microsoft MVP en Azure y las personas que han hecho especial el camino.",
+    category: "Microsoft MVP · Azure · Comunidad",
+    date: "2027-01-01",
+    image: "/images/publications/microsoft-mvp-el-regalo-fue-el-camino.png",
+  },
+  {
     slug: "cerrando-2026",
     title: "Se nos acaba 2026… ¡y menudo añito!",
     description: "Un año de aprendizaje, comunidad y crecimiento personal, y un deseo para 2027: seguir siendo feliz.",

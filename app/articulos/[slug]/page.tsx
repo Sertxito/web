@@ -91,7 +91,7 @@ export default async function PublicationPage({ params }: Props) {
           <h1>{publication.title}</h1>
           <p className="article-byline">Sergio Hierro · Sertxito <span aria-hidden="true">/</span> <time dateTime={publication.date}>{new Date(publication.date).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></p>
         </header>
-        <div className="article-cover"><Image src={publication.image} alt="" fill unoptimized priority /></div>
+        <div className={publication.slug === "microsoft-mvp-el-regalo-fue-el-camino" ? "article-cover article-cover-wide" : "article-cover"}><Image src={publication.image} alt="" fill unoptimized priority /></div>
         <div className={publication.slug === "boost-frontend" ? "article-body article-body-compact-images" : "article-body"}>
           <Markdown skipHtml remarkPlugins={[remarkGfm]} components={{
             h1: heading(2),
@@ -105,7 +105,7 @@ export default async function PublicationPage({ params }: Props) {
               if (typeof src !== "string" || !/^\/images\/publications\/[\w-]+\.(png|jpg|webp)$/.test(src)) {
                 throw new Error(`Imagen de publicación no válida: ${String(src)}`);
               }
-              return <Image src={src} alt={alt ?? ""} width={1600} height={900} unoptimized />;
+              return <Image src={src} alt={alt ?? ""} width={1600} height={publication.slug === "microsoft-mvp-el-regalo-fue-el-camino" ? 800 : 900} unoptimized />;
             },
           }}>{markdown}</Markdown>
         </div>
